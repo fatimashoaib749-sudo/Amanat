@@ -15,6 +15,10 @@ const Organisations = page(() => import('./pages/public/Organisations.jsx'))
 const Organisation = page(() => import('./pages/public/Organisation.jsx'))
 const HowItWorks = page(() => import('./pages/public/HowItWorks.jsx'))
 const Faq = page(() => import('./pages/public/Faq.jsx'))
+const Ledger = page(() => import('./pages/public/Ledger.jsx'))
+const Transaction = page(() => import('./pages/public/Transaction.jsx'))
+const Track = page(() => import('./pages/public/Track.jsx'))
+const Transparency = page(() => import('./pages/public/Transparency.jsx'))
 const DesignSystem = page(() => import('./pages/DesignSystem.jsx'))
 const Connect = page(() => import('./pages/Connect.jsx'))
 
@@ -70,6 +74,10 @@ const router = createBrowserRouter([
       { path: 'organisations/:id', element: <Organisation /> },
       { path: 'how-it-works', element: <HowItWorks /> },
       { path: 'faq', element: <Faq /> },
+      { path: 'transparency', element: <Transparency /> },
+      { path: 'ledger', element: <Ledger /> },
+      { path: 'ledger/tx/:hash', element: <Transaction /> },
+      { path: 'track', element: <Track /> },
       { path: '*', element: <NotFound /> },
     ],
   },

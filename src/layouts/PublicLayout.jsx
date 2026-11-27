@@ -12,12 +12,14 @@ import { useSession } from '../auth/session.jsx'
 const NAV = [
   ['/campaigns', 'Campaigns'],
   ['/organisations', 'Organisations'],
+  ['/transparency', 'Transparency'],
+  ['/ledger', 'Ledger'],
+  ['/track', 'Track'],
   ['/how-it-works', 'How it works'],
-  ['/faq', 'FAQ'],
 ]
 
 function navClass({ isActive }) {
-  return `rounded px-3 py-2 text-[0.9375rem] font-medium transition-colors ${
+  return `rounded px-2.5 py-2 whitespace-nowrap text-[0.9375rem] font-medium transition-colors ${
     isActive ? 'text-ink underline decoration-thread decoration-2 underline-offset-[10px]' : 'text-ink-2 hover:text-ink'
   }`
 }
@@ -46,21 +48,21 @@ export default function PublicLayout() {
             <Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" />
           </Link>
 
-          <nav aria-label="Main" className="ml-6 hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="ml-4 hidden items-center gap-0.5 xl:flex">
             {NAV.map(([to, label]) => (
               <NavLink key={to} to={to} className={navClass}>{label}</NavLink>
             ))}
           </nav>
 
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden md:block"><ThemeToggle /></span>
+            <span className="hidden xl:block"><ThemeToggle compact /></span>
             <Link to={role ? role.home : '/connect'} className="hidden text-[0.9375rem] font-medium text-ink-2 hover:text-ink sm:block">
               {role ? 'Dashboard' : 'Sign in'}
             </Link>
             <Button as={Link} to="/campaigns" size="sm" className="hidden sm:inline-flex">Donate</Button>
             <button
               type="button"
-              className="inline-flex size-10 items-center justify-center rounded-[var(--radius-seal)] border border-line text-ink lg:hidden"
+              className="inline-flex size-10 items-center justify-center rounded-[var(--radius-seal)] border border-line text-ink xl:hidden"
               aria-expanded={open}
               aria-controls="mobile-nav"
               aria-label={open ? 'Close menu' : 'Open menu'}
@@ -72,7 +74,7 @@ export default function PublicLayout() {
         </div>
 
         {open && (
-          <div id="mobile-nav" className="border-t border-line bg-paper px-4 pb-6 lg:hidden">
+          <div id="mobile-nav" className="border-t border-line bg-paper px-4 pb-6 xl:hidden">
             <nav aria-label="Main mobile" className="flex flex-col py-2">
               {NAV.map(([to, label]) => (
                 <NavLink key={to} to={to} className={({ isActive }) => `border-b border-line py-3.5 text-lg ${isActive ? 'font-semibold text-ink' : 'text-ink-2'}`}>
@@ -114,9 +116,12 @@ export default function PublicLayout() {
             <h2 className="mb-1 font-semibold text-ink">Give</h2>
             <Link to="/campaigns" className="text-ink-2 hover:text-ink">All campaigns</Link>
             <Link to="/organisations" className="text-ink-2 hover:text-ink">Organisations</Link>
+            <Link to="/track" className="text-ink-2 hover:text-ink">Track a donation</Link>
           </nav>
           <nav aria-label="Footer: trust" className="flex flex-col gap-2 text-sm">
             <h2 className="mb-1 font-semibold text-ink">Trust</h2>
+            <Link to="/transparency" className="text-ink-2 hover:text-ink">Transparency in Motion</Link>
+            <Link to="/ledger" className="text-ink-2 hover:text-ink">Ledger</Link>
             <Link to="/how-it-works" className="text-ink-2 hover:text-ink">How it works</Link>
             <Link to="/how-it-works#refunds" className="text-ink-2 hover:text-ink">Refunds</Link>
             <Link to="/faq" className="text-ink-2 hover:text-ink">FAQ</Link>

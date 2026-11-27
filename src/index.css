@@ -49,6 +49,13 @@
   --alert: #b3261e; /* frozen, findings, errors */
   --alert-soft: #f6dcd9;
 
+  /* Chart palette by cause (validated: dataviz validate_palette.js, light on #FBF8F2) */
+  --viz-flood: #0a82a8;
+  --viz-food: #b57b00;
+  --viz-medical: #c4476b;
+  --viz-education: #4f6fd0;
+  --viz-zakat: #4c8c2b;
+
   --shadow-1: 0 1px 0 rgb(24 32 29 / 0.04), 0 1px 3px rgb(24 32 29 / 0.06);
   --shadow-2: 0 2px 4px rgb(24 32 29 / 0.05), 0 12px 32px -12px rgb(24 32 29 / 0.18);
 }
@@ -84,6 +91,13 @@
   --attested-soft: #252c14;
   --alert: #f2867e;
   --alert-soft: #3b1916;
+
+  /* Chart palette, dark steps (validated on #161E1B) */
+  --viz-flood: #1f8fb0;
+  --viz-food: #ba8516;
+  --viz-medical: #cc5579;
+  --viz-education: #6680db;
+  --viz-zakat: #58963a;
 
   --shadow-1: 0 1px 0 rgb(0 0 0 / 0.3);
   --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);

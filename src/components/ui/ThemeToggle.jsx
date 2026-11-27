@@ -24,7 +24,7 @@ function apply(choice) {
 }
 
 /** Light / Dark / System, as an accessible radio group. */
-export default function ThemeToggle() {
+export default function ThemeToggle({ compact = false }) {
   const [choice, setChoice] = useState(readChoice)
 
   useEffect(() => {
@@ -58,7 +58,7 @@ export default function ThemeToggle() {
             }`}
           >
             <Icon className="size-3.5" aria-hidden="true" />
-            <span className="max-sm:sr-only">{label}</span>
+            <span className={compact ? "sr-only" : "max-sm:sr-only"}>{label}</span>
           </button>
         )
       })}

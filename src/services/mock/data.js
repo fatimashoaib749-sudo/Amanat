@@ -230,19 +230,7 @@ export const CAMPAIGNS = [
   milestones: c.milestones.map((m, i) => ({
     ...m,
     index: i + 1,
-    proof: m.proof && { ...m.proof, hash: fakeTx(`${c.id}:proof:${i}`) },
+    proof: m.proof && { ...m.proof, hash: fakeTx(`${c.id}:proof:${i}`), tx: fakeTx(`${c.id}:prooftx:${i}`) },
     releaseTx: m.releasedAt ? fakeTx(`${c.id}:release:${i}`) : undefined,
   })),
 }))
-
-/** A few sample donations per campaign, newest first. Not a complete list. */
-export function sampleDonations(campaign, count = 5) {
-  const amounts = [0.5, 2, 0.25, 1, 5, 0.75, 3]
-  return Array.from({ length: count }, (_, i) => ({
-    donor: fakeAddr(`${campaign.id}:donor:${i}`),
-    amount: amounts[(i + campaign.id.length) % amounts.length],
-    tx: fakeTx(`${campaign.id}:donation:${i}`),
-    at: `2026-11-${String(27 - i * 3).padStart(2, '0')} ${String(9 + i).padStart(2, '0')}:1${i}`,
-    source: 'sample',
-  }))
-}

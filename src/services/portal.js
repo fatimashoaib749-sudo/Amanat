@@ -5,6 +5,7 @@
 import { CAMPAIGNS, ORGANISATIONS, fakeTx } from './mock/data.js'
 import { DONOR_DONATIONS, FREEZE_TALLY, APPLICATION_DOCS, AUDITS } from './mock/portal.js'
 import { summariseCampaign } from './money.js'
+import { donationJourney } from './journey.js'
 
 const delay = (v) => new Promise((r) => setTimeout(() => r(v), 120))
 const full = (c) => ({ ...c, org: ORGANISATIONS.find((o) => o.id === c.orgId), money: summariseCampaign(c) })
@@ -32,36 +33,6 @@ export function getDonorDonations() {
 export function getDonorDonation(id) {
   const d = DONOR_DONATIONS.find((x) => x.id === id)
   return delay(d ? { ...withShare(d), journey: donationJourney(withShare(d)) } : null)
-}
-
-export function donationJourney(d) {
-  const c = d.campaign
-  const steps = [
-    { status: 'donated', title: `You gave ${d.amount} AVAX`, at: d.at, hash: d.tx, sample: true, done: true,
-      detail: 'Received and locked by the smart contract in the same transaction.' },
-    { status: 'allocated', title: `Pooled for ${c.milestones.length} milestones`, done: true,
-      detail: 'Your gift joins other donations. Each milestone is paid only when its turn comes.' },
-  ]
-  for (const m of c.milestones) {
-    if (m.state === 'released') {
-      steps.push({ status: 'released', title: `Milestone ${m.index} released to ${m.destination.name}`, at: m.releasedAt, hash: m.releaseTx, sample: true, done: true,
-        detail: `${m.title}. Paid directly by the contract after evidence was submitted.` })
-    } else if (m.state === 'objection_open') {
-      steps.push({ status: 'proof_submitted', title: `Milestone ${m.index}: evidence submitted`, at: m.proof.submittedAt, hash: m.proof.hash, sample: true, done: true, detail: m.proof.label })
-      steps.push({ status: 'objection_open', title: `Objection window open until ${m.objectionEnds}`, done: true, detail: 'You gave to this campaign, so you can vote to freeze this milestone.' })
-    } else if (m.state === 'frozen') {
-      steps.push({ status: 'frozen', title: `Milestone ${m.index} frozen by donors`, at: m.frozenAt, done: true, detail: m.frozenNote })
-    } else {
-      steps.push({ status: 'allocated', title: `Milestone ${m.index}: ${m.title}`, done: false, detail: `Waiting for evidence. Will be paid to ${m.destination.name}.` })
-    }
-  }
-  if (c.audit) {
-    steps.push({ status: c.audit.status, title: 'Independent audit', done: c.audit.status !== 'audit_pending',
-      detail: c.audit.status === 'audit_pending' ? 'The campaign is complete; the audit has not started.' : c.audit.report })
-  } else {
-    steps.push({ status: 'audit_pending', title: 'Independent audit', done: false, detail: 'Happens after the campaign is completed.' })
-  }
-  return steps
 }
 
 export function getDonorObjections() {
@@ -137,7 +108,7 @@ export function getActivity() {
   for (const c of CAMPAIGNS) {
     ev.push({ at: c.createdAt, kind: 'Campaign created', who: c.title, source: 'chain', tx: fakeTx(c.id + ':create') })
     for (const m of c.milestones) {
-      if (m.proof) ev.push({ at: m.proof.submittedAt, kind: `Evidence submitted (M${m.index})`, who: c.title, source: 'evidence', tx: m.proof.hash })
+      if (m.proof) ev.push({ at: m.proof.submittedAt, kind: `Evidence submitted (M${m.index})`, who: c.title, source: 'evidence', tx: m.proof.tx })
       if (m.releasedAt) ev.push({ at: m.releasedAt, kind: `Milestone ${m.index} released`, who: `${c.title} → ${m.destination.name}`, source: 'chain', tx: m.releaseTx })
       if (m.frozenAt) ev.push({ at: m.frozenAt, kind: `Milestone ${m.index} frozen`, who: c.title, source: 'problem' })
     }

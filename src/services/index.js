@@ -3,7 +3,8 @@
  * when the contract is deployed, a `chain` adapter (ethers.js reading
  * contract events) replaces these functions with the same return shapes.
  */
-import { ORGANISATIONS, CAMPAIGNS, sampleDonations, SAMPLE_CONTRACT } from './mock/data.js'
+import { ORGANISATIONS, CAMPAIGNS, SAMPLE_CONTRACT } from './mock/data.js'
+import { getLatestDonations } from './ledger.js'
 import { summariseCampaign } from './money.js'
 
 export const DATA_SOURCE = 'sample'
@@ -21,7 +22,7 @@ export function getCampaigns({ domain, status } = {}) {
 export function getCampaign(id) {
   const c = CAMPAIGNS.find((x) => x.id === id)
   if (!c) return delay(null)
-  return delay({ ...withOrg(c), donations: sampleDonations(c) })
+  return delay({ ...withOrg(c), donations: getLatestDonations(c.id) })
 }
 
 export function getOrganisations() {
