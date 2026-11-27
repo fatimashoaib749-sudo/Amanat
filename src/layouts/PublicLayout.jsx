@@ -7,6 +7,7 @@ import ThemeToggle from '../components/ui/ThemeToggle.jsx'
 import Button from '../components/ui/Button.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
 import { LoadingState } from '../components/ui/States.jsx'
+import { useSession } from '../auth/session.jsx'
 
 const NAV = [
   ['/campaigns', 'Campaigns'],
@@ -24,6 +25,7 @@ function navClass({ isActive }) {
 export default function PublicLayout() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
+  const { role } = useSession()
   const [menuPath, setMenuPath] = useState(pathname)
 
   // Close the mobile menu when the route changes (adjusting state during render, not in an effect).
@@ -52,6 +54,9 @@ export default function PublicLayout() {
 
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden md:block"><ThemeToggle /></span>
+            <Link to={role ? role.home : '/connect'} className="hidden text-[0.9375rem] font-medium text-ink-2 hover:text-ink sm:block">
+              {role ? 'Dashboard' : 'Sign in'}
+            </Link>
             <Button as={Link} to="/campaigns" size="sm" className="hidden sm:inline-flex">Donate</Button>
             <button
               type="button"
@@ -77,7 +82,10 @@ export default function PublicLayout() {
             </nav>
             <div className="mt-4 flex items-center justify-between gap-3">
               <ThemeToggle />
-              <Button as={Link} to="/campaigns" size="sm">Donate</Button>
+              <div className="flex items-center gap-3">
+                <Link to={role ? role.home : '/connect'} className="font-medium text-ink-2">{role ? 'Dashboard' : 'Sign in'}</Link>
+                <Button as={Link} to="/campaigns" size="sm">Donate</Button>
+              </div>
             </div>
           </div>
         )}

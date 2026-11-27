@@ -1,16 +1,46 @@
 import { lazy } from 'react'
 import { createBrowserRouter, RouterProvider, Link } from 'react-router'
 import PublicLayout from './layouts/PublicLayout.jsx'
+import PortalLayout from './layouts/PortalLayout.jsx'
+import { SessionProvider } from './auth/session.jsx'
+import RequireRole from './auth/RequireRole.jsx'
 
 // Each page loads only when visited, keeping the first download small.
-const Home = lazy(() => import('./pages/public/Home.jsx'))
-const Campaigns = lazy(() => import('./pages/public/Campaigns.jsx'))
-const Campaign = lazy(() => import('./pages/public/Campaign.jsx'))
-const Organisations = lazy(() => import('./pages/public/Organisations.jsx'))
-const Organisation = lazy(() => import('./pages/public/Organisation.jsx'))
-const HowItWorks = lazy(() => import('./pages/public/HowItWorks.jsx'))
-const Faq = lazy(() => import('./pages/public/Faq.jsx'))
-const DesignSystem = lazy(() => import('./pages/DesignSystem.jsx'))
+const page = (load) => lazy(load)
+
+const Home = page(() => import('./pages/public/Home.jsx'))
+const Campaigns = page(() => import('./pages/public/Campaigns.jsx'))
+const Campaign = page(() => import('./pages/public/Campaign.jsx'))
+const Organisations = page(() => import('./pages/public/Organisations.jsx'))
+const Organisation = page(() => import('./pages/public/Organisation.jsx'))
+const HowItWorks = page(() => import('./pages/public/HowItWorks.jsx'))
+const Faq = page(() => import('./pages/public/Faq.jsx'))
+const DesignSystem = page(() => import('./pages/DesignSystem.jsx'))
+const Connect = page(() => import('./pages/Connect.jsx'))
+
+const DonorOverview = page(() => import('./pages/donor/DonorOverview.jsx'))
+const DonorDonations = page(() => import('./pages/donor/DonorDonations.jsx'))
+const DonorDonation = page(() => import('./pages/donor/DonorDonation.jsx'))
+const DonorObjections = page(() => import('./pages/donor/DonorObjections.jsx'))
+const DonorRefunds = page(() => import('./pages/donor/DonorRefunds.jsx'))
+
+const OrgOverview = page(() => import('./pages/org/OrgOverview.jsx'))
+const OrgCampaigns = page(() => import('./pages/org/OrgCampaigns.jsx'))
+const OrgCampaign = page(() => import('./pages/org/OrgCampaign.jsx'))
+const OrgNewCampaign = page(() => import('./pages/org/OrgNewCampaign.jsx'))
+const OrgProfile = page(() => import('./pages/org/OrgProfile.jsx'))
+
+const AdminOverview = page(() => import('./pages/admin/AdminOverview.jsx'))
+const AdminVerification = page(() => import('./pages/admin/AdminVerification.jsx'))
+const AdminCampaigns = page(() => import('./pages/admin/AdminCampaigns.jsx'))
+const AdminFrozen = page(() => import('./pages/admin/AdminFrozen.jsx'))
+const AdminRoles = page(() => import('./pages/admin/AdminRoles.jsx'))
+const AdminActivity = page(() => import('./pages/admin/AdminActivity.jsx'))
+
+const AuditorOverview = page(() => import('./pages/auditor/AuditorOverview.jsx'))
+const AuditorReviews = page(() => import('./pages/auditor/AuditorReviews.jsx'))
+const AuditorReview = page(() => import('./pages/auditor/AuditorReview.jsx'))
+const AuditorFindings = page(() => import('./pages/auditor/AuditorFindings.jsx'))
 
 function NotFound() {
   return (
@@ -21,6 +51,13 @@ function NotFound() {
     </div>
   )
 }
+
+/** A portal: guarded by role, rendered inside the shared portal shell. */
+const portal = (role, path, children) => ({
+  path,
+  element: <RequireRole role={role}><PortalLayout /></RequireRole>,
+  children,
+})
 
 const router = createBrowserRouter([
   {
@@ -36,9 +73,42 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
+  { path: '/connect', element: <Connect /> },
   { path: '/design', element: <DesignSystem /> },
+  portal('donor', '/donor', [
+    { index: true, element: <DonorOverview /> },
+    { path: 'donations', element: <DonorDonations /> },
+    { path: 'donations/:id', element: <DonorDonation /> },
+    { path: 'objections', element: <DonorObjections /> },
+    { path: 'refunds', element: <DonorRefunds /> },
+  ]),
+  portal('organisation', '/org', [
+    { index: true, element: <OrgOverview /> },
+    { path: 'campaigns', element: <OrgCampaigns /> },
+    { path: 'campaigns/new', element: <OrgNewCampaign /> },
+    { path: 'campaigns/:id', element: <OrgCampaign /> },
+    { path: 'profile', element: <OrgProfile /> },
+  ]),
+  portal('admin', '/admin', [
+    { index: true, element: <AdminOverview /> },
+    { path: 'verification', element: <AdminVerification /> },
+    { path: 'campaigns', element: <AdminCampaigns /> },
+    { path: 'frozen', element: <AdminFrozen /> },
+    { path: 'roles', element: <AdminRoles /> },
+    { path: 'activity', element: <AdminActivity /> },
+  ]),
+  portal('auditor', '/auditor', [
+    { index: true, element: <AuditorOverview /> },
+    { path: 'reviews', element: <AuditorReviews /> },
+    { path: 'reviews/:id', element: <AuditorReview /> },
+    { path: 'findings', element: <AuditorFindings /> },
+  ]),
 ])
 
 export default function App() {
-  return <RouterProvider router={router} />
+  return (
+    <SessionProvider>
+      <RouterProvider router={router} />
+    </SessionProvider>
+  )
 }
