@@ -1,0 +1,180 @@
+/* Amanat design foundation
+   Tokens live as CSS variables so both themes share one set of names.
+   Tailwind utilities (bg-paper, text-ink, ...) map onto these variables. */
+
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/gulzar/arabic-400.css';
+@import '@fontsource-variable/noto-nastaliq-urdu';
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* ---------- Light theme (default) ---------- */
+:root {
+  color-scheme: light;
+
+  /* Surfaces: warm khaddar paper */
+  --paper: #f5f0e6;
+  --paper-raised: #fbf8f2;
+  --paper-sunken: #ece5d7;
+  --line: #d9d0be;
+  --line-strong: #bfb39c;
+
+  /* Text */
+  --ink: #18201d;
+  --ink-2: #4e5651;
+  --ink-3: #646a64;
+
+  /* Brand: deep malachite */
+  --amanat: #0e5a4c;
+  --amanat-hover: #0a4a3e;
+  --amanat-soft: #dce9e3;
+  --on-amanat: #f5f0e6;
+
+  /* Thread: money in motion (graphics); thread-text for readable text */
+  --thread: #b07714;
+  --thread-text: #875808;
+  --thread-soft: #f3e3c2;
+
+  /* Status families */
+  --seal: #9c4a2a; /* locked in contract */
+  --seal-soft: #f1ddd2;
+  --evidence: #4b5b66; /* submitted, not yet reviewed */
+  --evidence-soft: #e1e6e8;
+  --attested: #4f5f1e; /* reviewed / audited by a person */
+  --attested-soft: #e5e9d3;
+  --alert: #b3261e; /* frozen, findings, errors */
+  --alert-soft: #f6dcd9;
+
+  --shadow-1: 0 1px 0 rgb(24 32 29 / 0.04), 0 1px 3px rgb(24 32 29 / 0.06);
+  --shadow-2: 0 2px 4px rgb(24 32 29 / 0.05), 0 12px 32px -12px rgb(24 32 29 / 0.18);
+}
+
+/* ---------- Dark theme: deep ink ---------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #0f1513;
+  --paper-raised: #161e1b;
+  --paper-sunken: #0a0f0d;
+  --line: #2a3531;
+  --line-strong: #3d4a45;
+
+  --ink: #ece6d8;
+  --ink-2: #a9b0a8;
+  --ink-3: #868d86;
+
+  --amanat: #3fa58c;
+  --amanat-hover: #52b89e;
+  --amanat-soft: #15302a;
+  --on-amanat: #0f1513;
+
+  --thread: #e2a93b;
+  --thread-text: #e2a93b;
+  --thread-soft: #33260f;
+
+  --seal: #d47b55;
+  --seal-soft: #3a2117;
+  --evidence: #9db0bc;
+  --evidence-soft: #1d2629;
+  --attested: #a9bd5c;
+  --attested-soft: #252c14;
+  --alert: #f2867e;
+  --alert-soft: #3b1916;
+
+  --shadow-1: 0 1px 0 rgb(0 0 0 / 0.3);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunken: var(--paper-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-amanat: var(--amanat);
+  --color-amanat-hover: var(--amanat-hover);
+  --color-amanat-soft: var(--amanat-soft);
+  --color-on-amanat: var(--on-amanat);
+  --color-thread: var(--thread);
+  --color-thread-text: var(--thread-text);
+  --color-thread-soft: var(--thread-soft);
+  --color-seal: var(--seal);
+  --color-seal-soft: var(--seal-soft);
+  --color-evidence: var(--evidence);
+  --color-evidence-soft: var(--evidence-soft);
+  --color-attested: var(--attested);
+  --color-attested-soft: var(--attested-soft);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+
+  --font-display: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --font-urdu-display: 'Gulzar', 'Noto Nastaliq Urdu Variable', serif;
+  --font-urdu: 'Noto Nastaliq Urdu Variable', 'Gulzar', serif;
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+
+  --radius-seal: 0.375rem;
+}
+
+/* ---------- Base (layered so Tailwind utilities can override it) ---------- */
+@layer base {
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--paper);
+}
+
+/* Urdu needs generous line height; Nastaliq descends far. */
+[lang='ur'] {
+  font-family: var(--font-urdu);
+}
+/* Only blocks get the tall line; inline Urdu words must not stretch English paragraphs. */
+:where(p, div, li, blockquote, h1, h2, h3, h4)[lang='ur'] {
+  line-height: 2.2;
+}
+span[lang='ur'] {
+  line-height: 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amanat);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--thread-soft);
+  color: var(--ink);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

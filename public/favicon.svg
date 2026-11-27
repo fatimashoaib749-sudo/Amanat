@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Amanat mark: The Alif Arch -->
+  <style>
+    .a { stroke: #0e5a4c } .f { fill: #b07714 }
+    @media (prefers-color-scheme: dark) { .a { stroke: #3fa58c } .f { fill: #e2a93b } }
+  </style>
+  <path class="a" d="M13 58 V31 C13 19 22 11 32 5 C42 11 51 19 51 31 V58" fill="none" stroke-width="6" stroke-linejoin="round"/>
+  <path class="a" d="M8 58 H56" stroke-width="6" stroke-linecap="round"/>
+  <path class="f" d="M29 21 L36 19 L34 50 L28.6 50 Z"/>
+</svg>
