@@ -193,10 +193,12 @@ export default function Transparency() {
             </Section>
           )}
 
-          <section className="mt-16 grid gap-4 md:grid-cols-3">
+          <section className="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[
               ['/track', 'Track a donation', 'Paste a transaction hash and follow one gift.'],
               ['/ledger', 'Search the ledger', 'Every contract transaction, newest first.'],
+              ['/map', 'Impact map', 'Where campaigns and organisations are, by district.'],
+              ['/library', 'Reports and audits', 'Evidence, financial records and audit reports.'],
               ['/how-it-works', 'How it works', 'What each stage proves, and what it doesn’t.'],
             ].map(([to, h, b]) => (
               <Link key={to} to={to} className="group flex flex-col gap-2 rounded-lg border border-line bg-paper-raised p-5 hover:border-line-strong hover:shadow-1">

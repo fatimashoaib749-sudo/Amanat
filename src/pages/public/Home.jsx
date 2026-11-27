@@ -225,6 +225,23 @@ export default function Home() {
         <OrgStrip />
       </section>
 
+      {/* Map and records */}
+      <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6">
+        <SectionHead kicker="See for yourself" title="Places, flows and paperwork, all public" />
+        <div className="grid gap-5 md:grid-cols-3">
+          {[
+            ['/map', 'Impact map', 'Campaigns by district and organisations by city, across Pakistan. Never a family’s home.'],
+            ['/transparency', 'Transparency in Motion', 'Watch donated money flow from the contract to the shops, hospitals and schools it pays.'],
+            ['/library', 'Reports and audits', 'Evidence fingerprints, financial records and audit reports, with who stands behind each.'],
+          ].map(([to, h, b]) => (
+            <Link key={to} to={to} className="group flex flex-col gap-3 rounded-lg border border-line bg-paper-raised p-6 hover:border-line-strong hover:shadow-1">
+              <span className="inline-flex items-center gap-1 font-display text-xl text-ink">{h} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
+              <span className="text-sm text-ink-2">{b}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Completed */}
       <section className="mx-auto max-w-7xl px-4 pt-24 sm:px-6">
         <SectionHead kicker="Finished work" title="Completed does not mean audited">

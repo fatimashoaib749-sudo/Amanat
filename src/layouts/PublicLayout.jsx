@@ -117,11 +117,13 @@ export default function PublicLayout() {
             <Link to="/campaigns" className="text-ink-2 hover:text-ink">All campaigns</Link>
             <Link to="/organisations" className="text-ink-2 hover:text-ink">Organisations</Link>
             <Link to="/track" className="text-ink-2 hover:text-ink">Track a donation</Link>
+            <Link to="/map" className="text-ink-2 hover:text-ink">Impact map</Link>
           </nav>
           <nav aria-label="Footer: trust" className="flex flex-col gap-2 text-sm">
             <h2 className="mb-1 font-semibold text-ink">Trust</h2>
             <Link to="/transparency" className="text-ink-2 hover:text-ink">Transparency in Motion</Link>
             <Link to="/ledger" className="text-ink-2 hover:text-ink">Ledger</Link>
+            <Link to="/library" className="text-ink-2 hover:text-ink">Reports &amp; audits</Link>
             <Link to="/how-it-works" className="text-ink-2 hover:text-ink">How it works</Link>
             <Link to="/how-it-works#refunds" className="text-ink-2 hover:text-ink">Refunds</Link>
             <Link to="/faq" className="text-ink-2 hover:text-ink">FAQ</Link>

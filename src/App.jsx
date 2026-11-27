@@ -19,6 +19,8 @@ const Ledger = page(() => import('./pages/public/Ledger.jsx'))
 const Transaction = page(() => import('./pages/public/Transaction.jsx'))
 const Track = page(() => import('./pages/public/Track.jsx'))
 const Transparency = page(() => import('./pages/public/Transparency.jsx'))
+const MapPage = page(() => import('./pages/public/MapPage.jsx'))
+const Library = page(() => import('./pages/public/Library.jsx'))
 const DesignSystem = page(() => import('./pages/DesignSystem.jsx'))
 const Connect = page(() => import('./pages/Connect.jsx'))
 
@@ -78,6 +80,8 @@ const router = createBrowserRouter([
       { path: 'ledger', element: <Ledger /> },
       { path: 'ledger/tx/:hash', element: <Transaction /> },
       { path: 'track', element: <Track /> },
+      { path: 'map', element: <MapPage /> },
+      { path: 'library', element: <Library /> },
       { path: '*', element: <NotFound /> },
     ],
   },

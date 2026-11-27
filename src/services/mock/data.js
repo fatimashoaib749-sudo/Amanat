@@ -31,7 +31,7 @@ export const ORGANISATIONS = [
   {
     id: 'dadu-riverbank',
     name: 'Dadu Riverbank Relief Collective',
-    city: 'Dadu', province: 'Sindh',
+    city: 'Dadu', lat: 26.73, lng: 67.78, province: 'Sindh',
     domains: ['flood'],
     verification: 'org_verified', verifiedOn: '2026-10-02',
     joined: '2026-09-18',
@@ -40,7 +40,7 @@ export const ORGANISATIONS = [
   {
     id: 'multan-food-bank',
     name: 'Multan Community Food Bank',
-    city: 'Multan', province: 'Punjab',
+    city: 'Multan', lat: 30.2, lng: 71.47, province: 'Punjab',
     domains: ['food'],
     verification: 'org_verified', verifiedOn: '2026-10-11',
     joined: '2026-09-30',
@@ -49,7 +49,7 @@ export const ORGANISATIONS = [
   {
     id: 'lyari-clinic',
     name: 'Lyari Free Clinic Collective',
-    city: 'Karachi', province: 'Sindh',
+    city: 'Karachi', lat: 24.86, lng: 67.01, province: 'Sindh',
     domains: ['medical'],
     verification: 'org_verified', verifiedOn: '2026-10-20',
     joined: '2026-10-05',
@@ -58,7 +58,7 @@ export const ORGANISATIONS = [
   {
     id: 'thar-lantern',
     name: 'Thar Lantern Schools',
-    city: 'Mithi', province: 'Sindh',
+    city: 'Mithi', lat: 24.74, lng: 69.8, province: 'Sindh',
     domains: ['education'],
     verification: 'org_verified', verifiedOn: '2026-09-28',
     joined: '2026-09-12',
@@ -67,7 +67,7 @@ export const ORGANISATIONS = [
   {
     id: 'swat-zakat',
     name: 'Swat Valley Zakat Committee',
-    city: 'Mingora', province: 'Khyber Pakhtunkhwa',
+    city: 'Mingora', lat: 34.78, lng: 72.36, province: 'Khyber Pakhtunkhwa',
     domains: ['zakat', 'flood'],
     verification: 'org_verified', verifiedOn: '2026-10-15',
     joined: '2026-10-01',
@@ -76,7 +76,7 @@ export const ORGANISATIONS = [
   {
     id: 'quetta-water',
     name: 'Quetta Clean Water Trust',
-    city: 'Quetta', province: 'Balochistan',
+    city: 'Quetta', lat: 30.18, lng: 66.98, province: 'Balochistan',
     domains: ['flood'],
     verification: 'org_pending',
     joined: '2026-11-20',
@@ -95,7 +95,7 @@ export const CAMPAIGNS = [
     id: 'dadu-flood-rations',
     title: 'Ration packs for flood-affected families in Dadu',
     domain: 'flood', orgId: 'dadu-riverbank',
-    place: { district: 'Dadu', province: 'Sindh', lat: 26.73, lng: 67.78 },
+    place: { district: 'Dadu', province: 'Sindh', lat: 26.85, lng: 67.6 },
     status: 'active', createdAt: '2026-10-08',
     goal: 60, raised: 41.5, donors: 128,
     summary: 'Monthly ration packs for families in relief camps, bought from a local shop and handed over against family codes.',
@@ -137,7 +137,7 @@ export const CAMPAIGNS = [
     id: 'lyari-dialysis',
     title: 'Six months of dialysis for 12 patients',
     domain: 'medical', orgId: 'lyari-clinic',
-    place: { district: 'Karachi South', province: 'Sindh', lat: 24.86, lng: 67.0 },
+    place: { district: 'Karachi South', province: 'Sindh', lat: 24.83, lng: 67.06 },
     status: 'active', createdAt: '2026-09-25',
     goal: 45, raised: 45, donors: 203,
     summary: 'Dialysis sessions billed by a partner hospital and paid directly to it, two months at a time.',

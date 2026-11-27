@@ -192,3 +192,21 @@ span[lang='ur'] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Map popups (MapLibre) in Amanat’s language ----------
+   Unlayered and scoped, so they beat MapLibre’s own unlayered stylesheet. */
+.maplibregl-map .maplibregl-popup-content {
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow-2);
+  padding: 12px 14px;
+  font-family: var(--font-sans);
+}
+.maplibregl-map .maplibregl-popup-tip { border-top-color: var(--paper-raised) !important; border-bottom-color: var(--paper-raised) !important; }
+.maplibregl-map .maplibregl-popup-close-button { color: var(--ink-3); font-size: 18px; padding: 2px 8px; }
+.amanat-popup .kind { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); }
+.amanat-popup .title { font-family: var(--font-display); font-size: 17px; line-height: 1.25; margin: 2px 0 4px; color: var(--ink); }
+.amanat-popup .sub { font-size: 13px; color: var(--ink-2); }
+.amanat-popup a { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--amanat); }

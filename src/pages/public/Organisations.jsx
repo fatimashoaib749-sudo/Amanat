@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { MapPin, BadgeCheck } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
-import { getOrganisations } from '../../services/index.js'
+import { getOrganisations, getCampaigns } from '../../services/index.js'
+import OrgNetwork from '../../components/chain/OrgNetwork.jsx'
 import { DOMAINS } from '../../data/domains.js'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States.jsx'
@@ -17,6 +18,7 @@ export default function Organisations() {
   const [filter, setFilter] = useState('')
   const { data, loading, error, retry } = useAsync(getOrganisations, [])
   const list = (data ?? []).filter((o) => !filter || o.verification === filter)
+  const camps = useAsync(() => getCampaigns(), [])
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
@@ -28,6 +30,23 @@ export default function Organisations() {
           registration documents, not something the blockchain proves.
         </p>
       </header>
+
+      <section aria-labelledby="network-h" className="mt-10 rounded-lg border border-line bg-paper-raised p-4 sm:p-6">
+        <div className="mb-2 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="network-h" className="font-display text-2xl text-ink">The network</h2>
+            <p className="text-sm text-ink-2">Hover or focus an organisation to see its campaigns and the destinations they pay. Select any node to open it.</p>
+          </div>
+        </div>
+        {loading || camps.loading ? <LoadingState rows={3} /> : data && camps.data ? <OrgNetwork orgs={data} campaigns={camps.data} /> : null}
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-3 text-xs text-ink-2" aria-label="Network legend">
+          <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full border-[3px] border-amanat" /> Organisation (dashed: verification pending)</li>
+          <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full bg-[var(--viz-flood)]" /> Campaign (size = raised, hollow = completed)</li>
+          <li className="inline-flex items-center gap-1.5"><span className="size-3 rounded-sm border-2 border-thread" /> Destination</li>
+          <li className="inline-flex items-center gap-1.5"><span className="h-[3px] w-5 bg-thread" /> Paid</li>
+          <li className="inline-flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-line-strong" /> Planned, not paid</li>
+        </ul>
+      </section>
 
       <div role="group" aria-label="Filter by verification" className="mt-10 flex flex-wrap gap-2 border-y border-line py-5">
         {FILTERS.map(([v, l]) => (
