@@ -44,7 +44,7 @@ export default function Transaction() {
   if (!e)
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <EmptyState title="Transaction not found" action={<Button as={Link} to="/ledger" size="sm">Back to the ledger</Button>}>
+        <EmptyState level={1} title="Transaction not found" action={<Button as={Link} to="/ledger" size="sm">Back to the ledger</Button>}>
           No Amanat transaction has this hash. Transactions from other apps won’t appear here.
         </EmptyState>
       </div>

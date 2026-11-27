@@ -44,7 +44,7 @@ export default function OrgCampaign() {
 
   if (loading) return <LoadingState rows={5} />
   if (error) return <ErrorState onRetry={retry}>This campaign could not be loaded.</ErrorState>
-  if (!c) return <EmptyState title="Campaign not found" action={<Button as={Link} to="/org/campaigns" size="sm">Your campaigns</Button>}>It may belong to another organisation.</EmptyState>
+  if (!c) return <EmptyState level={1} title="Campaign not found" action={<Button as={Link} to="/org/campaigns" size="sm">Your campaigns</Button>}>It may belong to another organisation.</EmptyState>
 
   return (
     <>

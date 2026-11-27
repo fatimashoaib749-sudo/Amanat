@@ -24,14 +24,15 @@ export default function StatusBadge({ status, showSource = false, size = 'md' })
 
   return (
     <span
-      className={`inline-flex items-center rounded-[var(--radius-seal)] font-medium leading-tight whitespace-nowrap ${pad}`}
+      // With a source label the badge may wrap onto two lines rather than overflow narrow cards.
+      className={`inline-flex max-w-full items-center rounded-[var(--radius-seal)] font-medium leading-tight ${showSource ? 'flex-wrap gap-y-0.5' : 'whitespace-nowrap'} ${pad}`}
       style={{ color: fg, ...shape }}
       title={`${SOURCES[s.source].label}: ${s.plain}`}
     >
       <Icon className={size === 'sm' ? 'size-3.5' : 'size-4'} aria-hidden="true" strokeWidth={2} />
-      <span>{s.label}</span>
+      <span className="whitespace-nowrap">{s.label}</span>
       {showSource && (
-        <span className="ml-1 border-l border-current/30 pl-1.5 text-[0.75em] font-normal uppercase tracking-wider opacity-80">
+        <span className="ml-1 border-l border-current/30 pl-1.5 text-[0.75em] font-normal whitespace-nowrap uppercase tracking-wider opacity-80">
           {SOURCES[s.source].label}
         </span>
       )}

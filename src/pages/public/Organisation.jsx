@@ -19,7 +19,7 @@ export default function Organisation() {
   if (!o)
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <EmptyState title="Organisation not found" action={<Button as={Link} to="/organisations" size="sm">See all organisations</Button>} />
+        <EmptyState level={1} title="Organisation not found" action={<Button as={Link} to="/organisations" size="sm">See all organisations</Button>} />
       </div>
     )
 

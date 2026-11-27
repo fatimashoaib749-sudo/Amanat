@@ -99,7 +99,7 @@ export default function Campaign() {
   if (!c)
     return (
       <div className="mx-auto max-w-3xl px-4 py-16">
-        <EmptyState title="Campaign not found" action={<Button as={Link} to="/campaigns" size="sm">See all campaigns</Button>}>
+        <EmptyState level={1} title="Campaign not found" action={<Button as={Link} to="/campaigns" size="sm">See all campaigns</Button>}>
           It may have been removed, or the link is wrong.
         </EmptyState>
       </div>

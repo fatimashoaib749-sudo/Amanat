@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { Menu, X } from 'lucide-react'
 import { Wordmark, MarkArch } from '../components/brand/Logo.jsx'
@@ -26,6 +26,20 @@ function navClass({ isActive }) {
 
 export default function PublicLayout() {
   const [open, setOpen] = useState(false)
+  const menuButton = useRef(null)
+
+  // Escape closes the mobile menu and returns focus to its button.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        menuButton.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
   const { pathname } = useLocation()
   const { role } = useSession()
   const [menuPath, setMenuPath] = useState(pathname)
@@ -64,6 +78,7 @@ export default function PublicLayout() {
               type="button"
               className="inline-flex size-10 items-center justify-center rounded-[var(--radius-seal)] border border-line text-ink xl:hidden"
               aria-expanded={open}
+              ref={menuButton}
               aria-controls="mobile-nav"
               aria-label={open ? 'Close menu' : 'Open menu'}
               onClick={() => setOpen((v) => !v)}

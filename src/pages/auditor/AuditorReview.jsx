@@ -20,7 +20,7 @@ export default function AuditorReview() {
 
   if (loading) return <LoadingState rows={5} />
   if (error) return <ErrorState onRetry={retry}>This case could not be loaded.</ErrorState>
-  if (!c) return <EmptyState title="Not in the audit queue" action={<Button as={Link} to="/auditor/reviews" size="sm">Review queue</Button>}>Only completed campaigns can be audited.</EmptyState>
+  if (!c) return <EmptyState level={1} title="Not in the audit queue" action={<Button as={Link} to="/auditor/reviews" size="sm">Review queue</Button>}>Only completed campaigns can be audited.</EmptyState>
 
   const mine = c.assignment?.assignedTo === 'demo-auditor'
   const signed = c.audit.status === 'audit_passed'

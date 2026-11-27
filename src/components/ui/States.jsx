@@ -1,11 +1,13 @@
 import { Inbox, TriangleAlert, RotateCcw } from 'lucide-react'
 import Button from './Button.jsx'
 
-export function EmptyState({ Icon = Inbox, title, children, action }) {
+/** `level` sets the heading level: use 1 when the empty state is the whole page (e.g. "not found"). */
+export function EmptyState({ Icon = Inbox, title, children, action, level = 3 }) {
+  const Heading = `h${level}`
   return (
     <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-line-strong px-6 py-10 text-center">
       <Icon className="size-8 text-ink-3" aria-hidden="true" strokeWidth={1.5} />
-      <h3 className="font-display text-xl text-ink">{title}</h3>
+      <Heading className="font-display text-xl text-ink">{title}</Heading>
       {children && <p className="max-w-sm text-sm text-ink-2">{children}</p>}
       {action}
     </div>

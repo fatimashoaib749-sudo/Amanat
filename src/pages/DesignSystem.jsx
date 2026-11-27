@@ -27,7 +27,7 @@ const SECTIONS = [
 
 const SWATCHES = [
   ['Surfaces', [['paper', '#F5F0E6', '#0F1513'], ['paper-raised', '#FBF8F2', '#161E1B'], ['paper-sunken', '#ECE5D7', '#0A0F0D'], ['line', '#D9D0BE', '#2A3531']]],
-  ['Text', [['ink', '#18201D', '#ECE6D8'], ['ink-2', '#4E5651', '#A9B0A8'], ['ink-3', '#646A64', '#868D86']]],
+  ['Text', [['ink', '#18201D', '#ECE6D8'], ['ink-2', '#4E5651', '#A9B0A8'], ['ink-3', '#5E645E', '#868D86']]],
   ['Brand & motion', [['amanat', '#0E5A4C', '#3FA58C'], ['thread', '#B07714', '#E2A93B']]],
   ['Status families', [['seal', '#9C4A2A', '#D47B55'], ['evidence', '#4B5B66', '#9DB0BC'], ['attested', '#4F5F1E', '#A9BD5C'], ['alert', '#B3261E', '#F2867E']]],
 ]

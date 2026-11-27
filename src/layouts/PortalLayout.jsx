@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { Menu, X, LogOut, ArrowUpRight } from 'lucide-react'
 import { useSession } from '../auth/session.jsx'
@@ -17,6 +17,20 @@ export default function PortalLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const menuButton = useRef(null)
+
+  // Escape closes the mobile menu and returns focus to its button.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        menuButton.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
   const [menuPath, setMenuPath] = useState(pathname)
   if (menuPath !== pathname) {
     setMenuPath(pathname)
@@ -87,7 +101,8 @@ export default function PortalLayout() {
         <button
           type="button"
           aria-expanded={open}
-          aria-controls="portal-mobile-nav"
+          ref={menuButton}
+              aria-controls="portal-mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen((v) => !v)}
           className="inline-flex size-10 items-center justify-center rounded-[var(--radius-seal)] border border-line"

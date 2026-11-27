@@ -17,7 +17,7 @@ export default function DonorDonation() {
 
   if (loading) return <LoadingState rows={5} />
   if (error) return <ErrorState onRetry={retry}>This donation could not be loaded.</ErrorState>
-  if (!d) return <EmptyState title="Donation not found" action={<Button as={Link} to="/donor/donations" size="sm">My donations</Button>} />
+  if (!d) return <EmptyState level={1} title="Donation not found" action={<Button as={Link} to="/donor/donations" size="sm">My donations</Button>} />
 
   const c = d.campaign
   return (
