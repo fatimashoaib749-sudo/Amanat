@@ -1,0 +1,32 @@
+{
+  "D:\\Repos\\Amanat\\contracts\\contracts\\Amanat.sol": {
+    "jobHash": "solc-0_8_28-c065a93bdb082806caf2dd2c52ece0e47eafbf06",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "D:\\Repos\\Amanat\\contracts\\artifacts\\contracts\\Amanat.sol\\Amanat.json"
+    ],
+    "buildInfoPath": "D:\\Repos\\Amanat\\contracts\\artifacts\\build-info\\solc-0_8_28-f8ba431610c2e63f734d5d071e692c1f6819e887.json",
+    "buildInfoOutputPath": "D:\\Repos\\Amanat\\contracts\\artifacts\\build-info\\solc-0_8_28-f8ba431610c2e63f734d5d071e692c1f6819e887.output.json",
+    "typeFilePath": "D:\\Repos\\Amanat\\contracts\\artifacts\\contracts\\Amanat.sol\\artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "D:\\Repos\\Amanat\\contracts\\artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "D:\\Repos\\Amanat\\contracts\\contracts\\test\\TestReceivers.sol": {
+    "jobHash": "solc-0_8_28-d049ceb60a14deee4fc0aaf2277c9d972a1215c6",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "D:\\Repos\\Amanat\\contracts\\artifacts\\contracts\\test\\TestReceivers.sol\\IAmanat.json",
+      "D:\\Repos\\Amanat\\contracts\\artifacts\\contracts\\test\\TestReceivers.sol\\ReentrantDonor.json",
+      "D:\\Repos\\Amanat\\contracts\\artifacts\\contracts\\test\\TestReceivers.sol\\RejectingReceiver.json"
+    ],
+    "buildInfoPath": "D:\\Repos\\Amanat\\contracts\\artifacts\\build-info\\solc-0_8_28-f8ba431610c2e63f734d5d071e692c1f6819e887.json",
+    "buildInfoOutputPath": "D:\\Repos\\Amanat\\contracts\\artifacts\\build-info\\solc-0_8_28-f8ba431610c2e63f734d5d071e692c1f6819e887.output.json",
+    "typeFilePath": "D:\\Repos\\Amanat\\contracts\\artifacts\\contracts\\test\\TestReceivers.sol\\artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "D:\\Repos\\Amanat\\contracts\\artifacts",
+    "emitsTypeDeclarations": true
+  }
+}

@@ -1,0 +1,247 @@
+
+> amanat@0.0.0 dev
+> vite --force
+
+[2m4:58:12 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Forced re-optimization of dependencies
+
+  [32m[1mVITE[22m v8.4.0[39m  [2mready in [0m[1m1280[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m5173[22m/[39m
+[2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[2m4:58:13 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...
+[2m5:08:18 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/ui/HashChip.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/pages/public/Track.jsx, /src/components/chain/DonationFlow.jsx, /src/components/ui/JourneyTimeline.jsx, /src/components/chain/OrgNetwork.jsx, /src/pages/admin/AdminOverview.jsx, /src/pages/admin/AdminCampaigns.jsx, /src/pages/admin/AdminFrozen.jsx, /src/pages/donor/DonorOverview.jsx, /src/pages/donor/DonationList.jsx and 5 more[22m
+[2m5:08:38 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m5:10:35 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/index.css[22m
+[2m5:10:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/index.css[22m
+[2m5:10:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PublicLayout.jsx, /src/index.css[22m
+[2m5:10:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PublicLayout.jsx, /src/index.css[22m
+[2m5:10:58 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PublicLayout.jsx, /src/index.css[22m
+[2m5:11:04 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PortalLayout.jsx, /src/index.css[22m
+[2m5:11:10 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PortalLayout.jsx, /src/index.css[22m
+[2m5:11:16 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Home.jsx, /src/index.css[22m
+[2m5:11:23 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Home.jsx, /src/index.css[22m
+[2m5:11:29 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/CampaignRow.jsx[22m
+[2m5:11:34 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/CampaignRow.jsx[22m
+[2m5:11:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/CampaignRow.jsx[22m
+[2m5:11:46 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/MoneyBar.jsx[22m
+[2m5:11:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/MoneyBar.jsx[22m
+[2m5:11:59 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/MoneyBar.jsx[22m
+[2m5:12:05 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/DonatePanel.jsx[22m
+[2m5:12:10 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/DonatePanel.jsx[22m
+[2m5:12:16 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/DonatePanel.jsx[22m
+[2m5:12:22 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/DonatePanel.jsx[22m
+[2m5:12:28 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m5:12:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m5:12:42 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m5:21:35 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/ui/HashChip.jsx, /src/pages/public/Track.jsx, /src/components/chain/DonationFlow.jsx, /src/components/ui/JourneyTimeline.jsx, /src/components/chain/OrgNetwork.jsx, /src/pages/admin/AdminOverview.jsx, /src/pages/admin/AdminCampaigns.jsx, /src/pages/admin/AdminFrozen.jsx, /src/pages/donor/DonorOverview.jsx, /src/pages/donor/DonationList.jsx, /src/pages/donor/DonorDonation.jsx, /src/pages/donor/DonorObjections.jsx, /src/pages/public/MapPage.jsx and 17 more[22m
+[2m5:21:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/currency/currency.jsx[22m Could not Fast Refresh ("useCurrency" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m5:21:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/components/ui/Amount.jsx, /src/components/ui/CurrencyToggle.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/components/public/DonatePanel.jsx, /src/pages/donor/DonorDonation.jsx[22m
+[2m5:21:41 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/currency/currency.jsx[22m
+[2m5:21:42 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/currency/currency.jsx[22m Could not Fast Refresh ("useCurrency" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m5:21:42 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/components/ui/Amount.jsx, /src/components/ui/CurrencyToggle.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/components/public/DonatePanel.jsx, /src/pages/donor/DonorDonation.jsx[22m
+[2m5:21:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/currency/currency.jsx[22m
+[2m5:21:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/currency/currency.jsx[22m Could not Fast Refresh ("useCurrency" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m5:21:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/components/ui/Amount.jsx, /src/components/ui/CurrencyToggle.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/components/public/DonatePanel.jsx, /src/pages/donor/DonorDonation.jsx[22m
+[2m5:21:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/currency/currency.jsx[22m
+[2m5:21:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/currency/currency.jsx[22m Could not Fast Refresh ("useCurrency" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m5:21:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/components/ui/Amount.jsx, /src/components/ui/CurrencyToggle.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/components/public/DonatePanel.jsx, /src/pages/donor/DonorDonation.jsx[22m
+[2m5:22:01 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/index.css[22m
+[2m5:22:07 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/CauseShare.jsx[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/DonationFlow.jsx[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/OrgNetwork.jsx[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/FlowSankey.jsx[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminCampaigns.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminFrozen.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminOverview.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/donor/DonationList.jsx[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaign.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorObjections.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorOverview.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorRefunds.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaigns.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgOverview.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Ledger.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/MapPage.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Organisation.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Track.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transaction.jsx, /src/index.css[22m
+[2m5:22:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:22:35 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:22:44 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:22:50 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:22:56 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:23:02 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:23:33 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:23:39 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:23:45 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:28:54 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:28:59 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:29:03 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:29:10 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:29:16 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:29:21 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:29:28 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:29:32 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:29:37 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/ui/HashChip.jsx, /src/pages/public/Track.jsx, /src/components/chain/DonationFlow.jsx, /src/components/ui/JourneyTimeline.jsx, /src/components/chain/OrgNetwork.jsx, /src/pages/admin/AdminOverview.jsx, /src/pages/admin/AdminCampaigns.jsx, /src/pages/admin/AdminFrozen.jsx, /src/pages/donor/DonorOverview.jsx, /src/pages/donor/DonationList.jsx, /src/pages/donor/DonorDonation.jsx, /src/pages/donor/DonorObjections.jsx, /src/pages/public/MapPage.jsx and 17 more[22m
+[2m5:29:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/currency/currency.jsx[22m
+[2m5:29:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/currency/currency.jsx[22m Could not Fast Refresh ("useCurrency" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m5:29:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/components/ui/Amount.jsx, /src/components/ui/CurrencyToggle.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/components/public/DonatePanel.jsx, /src/pages/donor/DonorDonation.jsx[22m
+[2m5:29:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/currency/currency.jsx[22m
+[2m5:29:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/currency/currency.jsx[22m Could not Fast Refresh ("useCurrency" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m5:29:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/components/ui/Amount.jsx, /src/components/ui/CurrencyToggle.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/components/public/DonatePanel.jsx, /src/pages/donor/DonorDonation.jsx[22m
+[2m5:29:57 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/currency/currency.jsx[22m
+[2m5:29:57 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/currency/currency.jsx[22m Could not Fast Refresh ("useCurrency" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m5:29:57 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/components/ui/Amount.jsx, /src/components/ui/CurrencyToggle.jsx, /src/pages/public/Home.jsx, /src/components/public/CampaignRow.jsx, /src/components/public/MoneyBar.jsx, /src/components/public/DonatePanel.jsx, /src/pages/donor/DonorDonation.jsx[22m
+[2m5:30:02 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/index.css[22m
+[2m5:30:07 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/App.jsx, /src/index.css[22m
+[2m5:30:13 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/CauseShare.jsx[22m
+[2m5:30:13 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/DonationFlow.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/FlowSankey.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/OrgNetwork.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminCampaigns.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/donor/DonationList.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaign.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/donor/DonationList.jsx[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminFrozen.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminOverview.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorObjections.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminCampaigns.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorOverview.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorRefunds.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaign.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaigns.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgOverview.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Ledger.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/MapPage.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Organisation.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Track.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transaction.jsx, /src/index.css[22m
+[2m5:30:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m5:38:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/ui/BackLink.jsx[22m
+[2m5:57:19 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m5:57:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css[22m
+[2m6:06:08 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/CauseShare.jsx[22m
+[2m6:06:08 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/DonationFlow.jsx[22m
+[2m6:06:09 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/FlowSankey.jsx[22m
+[2m6:06:09 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/OrgNetwork.jsx[22m
+[2m6:06:09 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m6:06:17 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/CauseShare.jsx[22m
+[2m6:06:17 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/DonationFlow.jsx[22m
+[2m6:06:17 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/FlowSankey.jsx[22m
+[2m6:06:17 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/OrgNetwork.jsx[22m
+[2m6:06:23 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/CauseShare.jsx[22m
+[2m6:06:23 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/DonationFlow.jsx[22m
+[2m6:06:23 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/FlowSankey.jsx[22m
+[2m6:06:23 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/OrgNetwork.jsx[22m
+[2m6:06:30 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m6:06:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m6:06:41 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m6:06:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m6:06:52 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m6:06:58 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/map/ImpactMap.jsx[22m
+[2m6:07:04 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m6:07:10 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m6:07:16 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m6:07:22 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m6:07:29 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m6:07:34 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/chain/WeeklyChart.jsx[22m
+[2m6:07:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminCampaigns.jsx, /src/index.css[22m
+[2m6:07:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminFrozen.jsx, /src/index.css[22m
+[2m6:07:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminOverview.jsx, /src/index.css[22m
+[2m6:07:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/donor/DonationList.jsx[22m
+[2m6:07:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorObjections.jsx, /src/index.css[22m
+[2m6:07:46 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminCampaigns.jsx, /src/index.css[22m
+[2m6:07:46 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminFrozen.jsx, /src/index.css[22m
+[2m6:07:46 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminOverview.jsx, /src/index.css[22m
+[2m6:07:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/donor/DonationList.jsx[22m
+[2m6:07:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorObjections.jsx, /src/index.css[22m
+[2m6:07:53 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminCampaigns.jsx, /src/index.css[22m
+[2m6:07:53 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminFrozen.jsx, /src/index.css[22m
+[2m6:07:53 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/admin/AdminOverview.jsx, /src/index.css[22m
+[2m6:07:53 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/donor/DonationList.jsx[22m
+[2m6:07:53 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorObjections.jsx, /src/index.css[22m
+[2m6:07:59 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m6:08:00 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorOverview.jsx, /src/index.css[22m
+[2m6:08:00 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorRefunds.jsx, /src/index.css[22m
+[2m6:08:06 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m6:08:06 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorOverview.jsx, /src/index.css[22m
+[2m6:08:06 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorRefunds.jsx, /src/index.css[22m
+[2m6:08:12 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorDonation.jsx, /src/index.css[22m
+[2m6:08:12 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorOverview.jsx, /src/index.css[22m
+[2m6:08:12 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/donor/DonorRefunds.jsx, /src/index.css[22m
+[2m6:08:18 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaign.jsx, /src/index.css[22m
+[2m6:08:18 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaigns.jsx, /src/index.css[22m
+[2m6:08:18 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgNewCampaign.jsx, /src/index.css[22m
+[2m6:08:18 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgOverview.jsx, /src/index.css[22m
+[2m6:08:26 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaign.jsx, /src/index.css[22m
+[2m6:08:26 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaigns.jsx, /src/index.css[22m
+[2m6:08:26 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgNewCampaign.jsx, /src/index.css[22m
+[2m6:08:27 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgOverview.jsx, /src/index.css[22m
+[2m6:08:34 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaign.jsx, /src/index.css[22m
+[2m6:08:34 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgCampaigns.jsx, /src/index.css[22m
+[2m6:08:34 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgNewCampaign.jsx, /src/index.css[22m
+[2m6:08:34 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/org/OrgOverview.jsx, /src/index.css[22m
+[2m6:08:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:08:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Ledger.jsx, /src/index.css[22m
+[2m6:08:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/MapPage.jsx, /src/index.css[22m
+[2m6:08:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Organisation.jsx, /src/index.css[22m
+[2m6:08:41 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Track.jsx, /src/index.css[22m
+[2m6:08:41 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transaction.jsx, /src/index.css[22m
+[2m6:08:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:08:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:08:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Ledger.jsx, /src/index.css[22m
+[2m6:08:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/MapPage.jsx, /src/index.css[22m
+[2m6:08:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Organisation.jsx, /src/index.css[22m
+[2m6:08:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Track.jsx, /src/index.css[22m
+[2m6:08:48 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transaction.jsx, /src/index.css[22m
+[2m6:08:54 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:08:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Ledger.jsx, /src/index.css[22m
+[2m6:08:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/MapPage.jsx, /src/index.css[22m
+[2m6:08:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Organisation.jsx, /src/index.css[22m
+[2m6:08:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Track.jsx, /src/index.css[22m
+[2m6:08:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transaction.jsx, /src/index.css[22m
+[2m6:09:01 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m6:09:07 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m6:09:13 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m6:09:19 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m6:09:25 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transparency.jsx, /src/index.css[22m
+[2m6:11:34 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Transaction.jsx, /src/index.css[22m
+[2m6:34:02 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/public/Track.jsx, /src/components/chain/DonationFlow.jsx[22m
+[2m6:36:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/public/Home.jsx, /src/pages/public/Campaigns.jsx, /src/pages/public/Organisations.jsx, /src/pages/admin/AdminOverview.jsx, /src/pages/public/MapPage.jsx, /src/pages/public/Campaign.jsx, /src/pages/public/Organisation.jsx[22m
+[2m6:36:58 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/public/Home.jsx, /src/pages/public/Campaigns.jsx, /src/pages/public/Organisations.jsx, /src/pages/admin/AdminOverview.jsx, /src/pages/public/MapPage.jsx, /src/pages/public/Campaign.jsx, /src/pages/public/Organisation.jsx, /src/pages/public/Transparency.jsx, /src/pages/public/Ledger.jsx, /src/pages/public/Transaction.jsx, /src/components/chain/EventBadge.jsx[22m
+[2m6:37:08 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/admin/AdminOverview.jsx, /src/pages/admin/AdminVerification.jsx, /src/pages/admin/AdminCampaigns.jsx, /src/pages/admin/AdminFrozen.jsx, /src/pages/admin/AdminRoles.jsx, /src/pages/admin/AdminActivity.jsx, /src/pages/donor/DonorOverview.jsx, /src/pages/donor/DonorDonations.jsx, /src/pages/donor/DonorDonation.jsx, /src/pages/donor/DonorObjections.jsx, /src/pages/org/OrgOverview.jsx, /src/pages/org/OrgCampaign.jsx, /src/pages/donor/DonorRefunds.jsx and 2 more[22m
+[2m6:37:26 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/public/DonatePanel.jsx[22m
+[2m6:37:33 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:37:40 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:37:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:37:53 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:37:59 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:38:06 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:38:11 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/public/Campaign.jsx, /src/index.css[22m
+[2m6:38:28 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/ui/Sample.jsx[22m
+[2m6:38:35 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/ui/Sample.jsx[22m
+[2m6:38:41 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/admin/AdminOverview.jsx, /src/pages/admin/AdminVerification.jsx, /src/pages/admin/AdminCampaigns.jsx, /src/pages/admin/AdminFrozen.jsx, /src/pages/admin/AdminRoles.jsx, /src/pages/admin/AdminActivity.jsx, /src/pages/donor/DonorOverview.jsx, /src/pages/donor/DonorDonations.jsx, /src/pages/donor/DonorDonation.jsx, /src/pages/donor/DonorObjections.jsx, /src/pages/org/OrgOverview.jsx, /src/pages/org/OrgCampaign.jsx, /src/pages/donor/DonorRefunds.jsx and 2 more[22m
+[2m6:38:47 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/admin/AdminOverview.jsx, /src/pages/admin/AdminVerification.jsx, /src/pages/admin/AdminCampaigns.jsx, /src/pages/admin/AdminFrozen.jsx, /src/pages/admin/AdminRoles.jsx, /src/pages/admin/AdminActivity.jsx, /src/pages/donor/DonorOverview.jsx, /src/pages/donor/DonorDonations.jsx, /src/pages/donor/DonorDonation.jsx, /src/pages/donor/DonorObjections.jsx, /src/pages/org/OrgOverview.jsx, /src/pages/org/OrgCampaign.jsx, /src/pages/donor/DonorRefunds.jsx and 2 more[22m
+[2m6:38:54 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PortalLayout.jsx, /src/index.css[22m
+[2m6:39:01 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PortalLayout.jsx, /src/index.css[22m
+[2m6:39:07 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PortalLayout.jsx, /src/index.css[22m
+[2m6:39:15 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PortalLayout.jsx, /src/index.css[22m
+[2m6:39:21 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PortalLayout.jsx, /src/index.css[22m
+[2m6:39:39 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PublicLayout.jsx, /src/index.css[22m
+[2m6:39:45 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/layouts/PublicLayout.jsx, /src/index.css[22m
+[2m6:39:51 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/admin/AdminOverview.jsx, /src/pages/admin/AdminVerification.jsx, /src/pages/admin/AdminCampaigns.jsx, /src/pages/admin/AdminFrozen.jsx, /src/pages/admin/AdminRoles.jsx, /src/pages/admin/AdminActivity.jsx, /src/pages/donor/DonorOverview.jsx, /src/pages/donor/DonorDonations.jsx, /src/pages/donor/DonorDonation.jsx, /src/pages/donor/DonorObjections.jsx, /src/pages/org/OrgOverview.jsx, /src/pages/org/OrgCampaign.jsx, /src/pages/donor/DonorRefunds.jsx and 2 more[22m
+[2m6:40:25 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/public/Home.jsx, /src/pages/public/Campaigns.jsx, /src/pages/public/Organisations.jsx, /src/pages/admin/AdminOverview.jsx, /src/pages/public/MapPage.jsx, /src/pages/public/Campaign.jsx, /src/pages/public/Organisation.jsx, /src/pages/public/Transparency.jsx, /src/pages/public/Ledger.jsx, /src/pages/public/Transaction.jsx, /src/components/chain/EventBadge.jsx[22m
+[2m7:22:36 pm[22m [36m[1m[vite][22m[39m [32m.env.local changed, restarting server...[39m
+[2m7:22:36 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Forced re-optimization of dependencies
+[2m7:22:36 pm[22m [36m[1m[vite][22m[39m server restarted.
+[2m7:22:38 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] bundling dependencies...

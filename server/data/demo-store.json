@@ -1,0 +1,55 @@
+{
+  "contractAddress": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "genesisHash": "0xdaf77521e49cec238b4910d739fada7691e6e9f3960414919b100678245fa6c5",
+  "orgs": {
+    "0x70997970c51812dc3a010c7d01b50e0d17dc79c8": {
+      "about": "Volunteer network organising ration and shelter support in flood-affected union councils (demo).",
+      "city": "Dadu",
+      "province": "Sindh"
+    },
+    "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc": {
+      "about": "Women-led welfare group supporting families in Quetta (demo).",
+      "city": "Quetta",
+      "province": "Balochistan"
+    }
+  },
+  "campaigns": {
+    "1": {
+      "title": "Flood relief, Dadu (demo)",
+      "description": "Ration bags and transport for flood-affected families in Dadu district. Demo data on a local test chain.",
+      "domain": "flood",
+      "district": "Dadu",
+      "milestones": [
+        {
+          "title": "Buy 500 ration bags",
+          "description": "Paid to the ration shop once the purchase receipt is submitted."
+        },
+        {
+          "title": "Deliver to the village",
+          "description": "Paid to the transport company after delivery photos."
+        }
+      ]
+    },
+    "2": {
+      "title": "Ramadan ration packs (demo)",
+      "description": "Monthly ration packs for families in Thar. Demo data on a local test chain.",
+      "domain": "food",
+      "district": "Tharparkar",
+      "milestones": [
+        {
+          "title": "Purchase ration packs"
+        },
+        {
+          "title": "Distribution day"
+        }
+      ]
+    }
+  },
+  "proofs": {
+    "2:0:1": {
+      "label": "Invoice #RP-114 from the ration shop (demo)",
+      "note": null,
+      "fingerprintOf": "label and note (keccak256)"
+    }
+  }
+}
