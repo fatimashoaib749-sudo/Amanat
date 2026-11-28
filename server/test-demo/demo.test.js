@@ -9,6 +9,9 @@ import { buildDemoApp } from '../src/mvp/app.js'
 import { compileContract, startLocalChain } from '../src/mvp/local-chain.js'
 
 // End-to-end: a fresh local Hardhat chain, the real Amanat contract, the demo API.
+// Storage: the JSON file, or MySQL when TEST_MYSQL_URL is set (use a database just for
+// tests, e.g. .../amanat_demo_test: its demo rows are replaced on every run).
+const mysqlUrl = process.env.TEST_MYSQL_URL || null
 let chain, app, dir
 
 const freePort = () =>
@@ -23,7 +26,7 @@ before(async () => {
   await compileContract()
   chain = await startLocalChain(await freePort())
   dir = mkdtempSync(join(tmpdir(), 'amanat-demo-'))
-  app = await buildDemoApp({ rpcUrl: chain.rpcUrl, storeFile: join(dir, 'store.json'), rules: resolveRules() })
+  app = await buildDemoApp({ rpcUrl: chain.rpcUrl, storeFile: join(dir, 'store.json'), mysqlUrl, rules: resolveRules() })
 })
 
 after(async () => {
@@ -169,8 +172,23 @@ test('a freeze at 30%, a second freeze, and the Rs-400-style refund of what is s
   await fail(await api('POST', '/campaigns/1/refunds', 'donor1'), 422, 'NotRefundable')
 })
 
+test('with MySQL, the off-chain text and a copy of every event are in the database', { skip: !mysqlUrl && 'TEST_MYSQL_URL not set' }, async () => {
+  const mysql = (await import('mysql2/promise')).default
+  const conn = await mysql.createConnection(mysqlUrl)
+  const [[c]] = await conn.query('SELECT title FROM campaigns WHERE id = 1')
+  assert.equal(c.title, 'Flood relief, Dadu (demo)')
+  const [[m]] = await conn.query('SELECT COUNT(*) AS n FROM milestones WHERE campaign_id = 1')
+  assert.equal(Number(m.n), 2)
+  await api('GET', '/ledger') // copies any new events
+  const [[e]] = await conn.query("SELECT COUNT(*) AS n FROM chain_events WHERE network = 'local-simulated'")
+  assert.ok(Number(e.n) > 10)
+  const [[d]] = await conn.query('SELECT SUM(amount_avax) AS total FROM donations WHERE campaign_id = 1')
+  assert.equal(Number(d.total), 10)
+  await conn.end()
+})
+
 test('restarting the API on the same chain keeps the contract and its data', async () => {
-  const again = await buildDemoApp({ rpcUrl: chain.rpcUrl, storeFile: join(dir, 'store.json'), rules: resolveRules() })
+  const again = await buildDemoApp({ rpcUrl: chain.rpcUrl, storeFile: join(dir, 'store.json'), mysqlUrl, rules: resolveRules() })
   assert.equal(again.demo.address, app.demo.address)
   const res = await again.inject({ method: 'GET', url: '/api/v1/campaigns/1' })
   assert.equal(res.json().campaign.title, 'Flood relief, Dadu (demo)')

@@ -5,6 +5,7 @@ import { errorHandler } from '../lib/errors.js'
 import { CHAIN_LABEL, connect, deploy, loadArtifact, read, revertReason } from './chain.js'
 import { amount } from './service.js'
 import { openStore } from './store.js'
+import { openMysqlStore } from './store-mysql.js'
 import { seedDemo } from './seed.js'
 import demoRoutes from './routes.js'
 
@@ -52,10 +53,11 @@ function shapeArgs(args) {
   return out
 }
 
-export async function buildDemoApp({ rpcUrl, storeFile, rules, seed = true, corsOrigins, logger = false }) {
+export async function buildDemoApp({ rpcUrl, storeFile, mysqlUrl, rules, seed = true, corsOrigins, logger = false }) {
   const ctx = await connect(rpcUrl)
   ctx.artifact = loadArtifact()
-  ctx.store = openStore(storeFile)
+  // MySQL when MYSQL_URL is set (browsable in VS Code); otherwise a small JSON file.
+  ctx.store = mysqlUrl ? await openMysqlStore(mysqlUrl) : openStore(storeFile)
 
   // Reuse the deployed contract if it is still on this chain; otherwise deploy a fresh one
   // (the local chain forgets everything when it restarts).
@@ -67,11 +69,12 @@ export async function buildDemoApp({ rpcUrl, storeFile, rules, seed = true, cors
     ctx.address = known
   } else {
     ctx.address = await deploy(ctx, { minObjectionWindow: rules.objectionWindowSeconds.demo, freezeThresholdBps: rules.freezeThresholdBps })
-    ctx.store.reset({ contractAddress: ctx.address, genesisHash: genesis })
+    await ctx.store.reset({ contractAddress: ctx.address, genesisHash: genesis })
     deployedNow = true
   }
 
   const blockTimes = new Map()
+  let recorded = 0
   ctx.events = async () => {
     const logs = await ctx.pub.getContractEvents({ address: ctx.address, abi: ctx.artifact.abi, fromBlock: 0n })
     const rows = []
@@ -89,6 +92,11 @@ export async function buildDemoApp({ rpcUrl, storeFile, rules, seed = true, cors
         chain: CHAIN_LABEL,
       })
     }
+    // Copy only events not copied yet (events are append-only on the chain).
+    if (rows.length > recorded) {
+      await ctx.store.recordEvents(rows.slice(recorded))
+      recorded = rows.length
+    }
     return rows
   }
 
@@ -96,6 +104,7 @@ export async function buildDemoApp({ rpcUrl, storeFile, rules, seed = true, cors
 
   const app = Fastify({ logger, genReqId: () => randomUUID() })
   app.decorate('demo', ctx)
+  app.addHook('onClose', () => ctx.store.close())
   // Accept `Content-Type: application/json` with an empty body (common for action
   // buttons such as "object" or "release"); bad JSON is still a 400.
   app.removeContentTypeParser('application/json')
@@ -128,6 +137,7 @@ export async function buildDemoApp({ rpcUrl, storeFile, rules, seed = true, cors
   app.get('/health', async () => ({
     status: 'ok',
     mode: 'hackathon-demo',
+    storage: ctx.store.kind === 'mysql' ? `mysql (${ctx.store.database})` : 'json file',
     contract: ctx.address,
     campaigns: Number(await read(ctx, 'campaignCount')),
     chain: CHAIN_LABEL,

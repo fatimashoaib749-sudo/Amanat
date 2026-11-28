@@ -20,6 +20,10 @@ export async function seedDemo(ctx) {
   await send(ctx, 'org', 'registerOrg', ['Dadu Riverbank Trust', ''])
   await send(ctx, 'admin', 'approveOrg', [addr('org')])
   await send(ctx, 'org2', 'registerOrg', ['Quetta Women Welfare', ''])
+  await ctx.store.update((d) => {
+    d.orgs[addr('org')] = { about: 'Volunteer network organising ration and shelter support in flood-affected union councils (demo).', city: 'Dadu', province: 'Sindh' }
+    d.orgs[addr('org2')] = { about: 'Women-led welfare group supporting families in Quetta (demo).', city: 'Quetta', province: 'Balochistan' }
+  })
 
   const create = async (meta, milestones, objectionWindow = window) => {
     await send(ctx, 'org', 'createCampaign', [
@@ -33,7 +37,7 @@ export async function seedDemo(ctx) {
       },
     ])
     const id = Number(await read(ctx, 'campaignCount'))
-    ctx.store.update((d) => {
+    await ctx.store.update((d) => {
       d.campaigns[id] = { ...meta, milestones: milestones.map((m) => ({ title: m.title, description: m.description })) }
     })
     return id
@@ -61,7 +65,7 @@ export async function seedDemo(ctx) {
   await send(ctx, 'donor3', 'donate', [BigInt(ration)], parseEther('1.5'))
   const proofHash = keccak256(toHex('Invoice #RP-114 from the ration shop (demo)'))
   await send(ctx, 'org', 'submitProof', [BigInt(ration), proofHash])
-  ctx.store.update((d) => {
+  await ctx.store.update((d) => {
     d.proofs[`${ration}:0:1`] = { label: 'Invoice #RP-114 from the ration shop (demo)', note: null, fingerprintOf: 'label and note (keccak256)' }
   })
 }

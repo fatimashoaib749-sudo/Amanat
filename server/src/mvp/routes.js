@@ -69,7 +69,7 @@ export default async function demoRoutes(app) {
     const p = persona(ctx, request, ['organisation'])
     const body = z.object({ name: z.string().trim().min(1).max(100), about: z.string().max(1000).optional(), city: z.string().max(80).optional(), province: z.string().max(80).optional() }).strict().parse(request.body)
     const tx = await send(ctx, p.id, 'registerOrg', [body.name, ''])
-    ctx.store.update((d) => { d.orgs[p.address] = { about: body.about ?? null, city: body.city ?? null, province: body.province ?? null } })
+    await ctx.store.update((d) => { d.orgs[p.address] = { about: body.about ?? null, city: body.city ?? null, province: body.province ?? null } })
     return done(reply, 201, { organisation: await svc.organisation(ctx, p.address) }, tx)
   })
 
@@ -146,7 +146,7 @@ export default async function demoRoutes(app) {
     const tx = await send(ctx, p.id, 'submitProof', [BigInt(id), proofHash])
     const c = await svc.campaign(ctx, id)
     const m = c.milestones[c.currentMilestone]
-    ctx.store.update((d) => { d.proofs[`${id}:${m.index}:${m.round}`] = { label: body.label, note: body.note ?? null, fingerprintOf: body.sha256 ? 'file (sha256)' : 'label and note (keccak256)' } })
+    await ctx.store.update((d) => { d.proofs[`${id}:${m.index}:${m.round}`] = { label: body.label, note: body.note ?? null, fingerprintOf: body.sha256 ? 'file (sha256)' : 'label and note (keccak256)' } })
     return done(reply, 201, { milestone: (await svc.campaign(ctx, id)).milestones[m.index] }, tx)
   })
 

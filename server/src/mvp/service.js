@@ -123,7 +123,7 @@ export async function createCampaign(ctx, persona, body) {
   }
   const tx = await send(ctx, persona, 'createCampaign', [params])
   const id = Number(await read(ctx, 'campaignCount'))
-  ctx.store.update((d) => {
+  await ctx.store.update((d) => {
     d.campaigns[id] = {
       title: body.title,
       description: body.description ?? null,

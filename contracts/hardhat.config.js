@@ -26,7 +26,7 @@ export default defineConfig({
       type: 'http',
       chainType: 'l1',
       chainId: NETWORKS.fuji.chainId,
-      url: process.env.FUJI_RPC_URL ?? NETWORKS.fuji.rpcUrl,
+      url: process.env.FUJI_RPC_URL || NETWORKS.fuji.rpcUrl, // an empty value in .env also means "use the default"
       accounts: [configVariable('FUJI_PRIVATE_KEY')],
     },
   },

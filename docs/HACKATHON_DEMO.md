@@ -9,8 +9,20 @@ A working backend for the demo, built in the hackathon window (28 November 2026)
 | **Smart contract** | **Real.** `contracts/contracts/Amanat.sol`: the same contract covered by the 65 contract tests and implementing every owner-approved rule (F1–F11, G1–G8, Q1–Q8, R1). |
 | **Blockchain** | **Simulated, local.** A Hardhat test chain (chain id 31337) running on this computer. Transactions are real executions of the contract, but **not on Avalanche, not public, and the "AVAX" is test currency with no value.** Every API response carrying chain data includes `"chain": { "network": "local-simulated", "simulated": true }`. |
 | **Wallets** | **Demo accounts.** Hardhat's built-in test accounts, signed for by the local node. No private key appears in the code. Choose one per request with the `X-Demo-Account` header. |
-| **Off-chain text** | Organisation descriptions and campaign and milestone titles, in `server/data/demo-store.json` (ignored by git). Money and statuses always come from the contract. |
+| **Database** | **MySQL 8** (database `amanat_demo`) when `MYSQL_URL` is set in `server/.env`; otherwise a JSON file, `server/data/demo-store.json`. It stores organisation and campaign descriptions, milestone titles and proof labels, plus a **copy** of every contract event (`chain_events`, and a `donations` view) so you can browse the data in VS Code. Money and statuses always come from the contract; every copied row is marked `network = 'local-simulated'`. |
 | **Avalanche Fuji** | **Not used.** The contract is ready to deploy, but deploying needs the owner's explicit approval and the test wallets in [FUJI_SETUP.md](FUJI_SETUP.md). |
+
+## MySQL setup (one time)
+
+1. Run `server/data/mysql-setup.sql` once as your MySQL root user. It creates the `amanat_demo` and `amanat_demo_test` databases, and an `amanat_app` user that can use only those two. From VS Code's terminal:
+
+   ```powershell
+   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "source C:/Users/hp/Downloads/Amanat/server/data/mysql-setup.sql"
+   ```
+
+2. `server/.env` already has `MYSQL_URL` and `TEST_MYSQL_URL` set to that user. That file and `server/data/` are ignored by git, so the password is never committed. `server/scripts/set-mysql-url.ps1` can rewrite them for a different MySQL user.
+3. The tables are created automatically when the backend starts. Starting on a fresh chain clears the previous demo's rows.
+4. To browse the data, connect to `amanat_demo` in SQLTools (VS Code) and open the `campaigns`, `milestones`, `organisations`, `proofs` or `chain_events` tables, or the `donations` view.
 
 ## Run it
 
@@ -42,7 +54,7 @@ The frontend keeps showing its own labelled sample data. It was frozen for this 
 npm run test:demo -w @amanat/server
 ```
 
-These are the 9 end-to-end API tests on a fresh local chain.
+These are the 10 end-to-end API tests on a fresh local chain (they use MySQL when `TEST_MYSQL_URL` is set).
 
 ```powershell
 npm run contracts:test
@@ -118,7 +130,7 @@ These are computed exactly as the contract computes them.
 
 - The chain is local and simulated, so nothing is on Avalanche or Snowtrace yet. Deploying to Fuji needs the owner's approval.
 - Sign-in is a demo-account header, not real wallet sign-in. Anyone who can reach the API can act as any demo account, so **run it only on your own machine**.
-- The off-chain store is a single JSON file, with no database. Restarting the chain resets the demo.
+- MySQL holds only off-chain text and a read-only copy of events; the contract on the local chain is the source of truth. Restarting the chain resets the demo, MySQL rows included.
 - Proof files aren't uploaded: only their fingerprint is stored (send the file's SHA-256, or a label that gets hashed).
 - Not included: auditor workflows, supplier advances and delivery codes, notifications, analytics, production security.
 - The frontend doesn't call this API yet, because it was frozen during this work.

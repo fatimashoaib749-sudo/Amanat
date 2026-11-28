@@ -23,16 +23,20 @@ export function openStore(file) {
     renameSync(tmp, file) // atomic replace, so a crash never leaves half a file
   }
   return {
+    kind: 'json',
     get data() {
       return data
     },
-    reset(fields) {
+    async reset(fields) {
       data = { ...EMPTY(), ...fields }
       save()
     },
-    update(fn) {
+    async update(fn) {
       fn(data)
       save()
     },
+    // The JSON store keeps no copy of chain events; the ledger reads them from the chain.
+    async recordEvents() {},
+    async close() {},
   }
 }
