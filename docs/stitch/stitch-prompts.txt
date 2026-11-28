@@ -1,0 +1,73 @@
+AMANAT (امانت): GOOGLE STITCH PROMPTS
+=====================================
+
+HOW TO USE
+1. Go to https://stitch.withgoogle.com and start a new project (choose "Web").
+2. Before pasting, replace [YOUR DIRECTION] in PROMPT 1 with how you want the new design to feel
+   (for example: "clean modern fintech, lots of white space" or "warm editorial like today").
+3. Paste PROMPT 1 first. Then paste one screen prompt at a time (PROMPT 2, 3, ...).
+4. Optional: also upload screenshots of the current website as reference images
+   (press Win + Shift + S to take a screenshot of each page at http://localhost:5173).
+5. For each screen, ask Stitch for a mobile version too.
+
+The full brief (all screens, current colours, rules) is in Amanat-Redesign-Brief.pdf.
+
+
+-------------------------------------------------------------------------------
+PROMPT 1: OVERALL (paste first)
+-------------------------------------------------------------------------------
+Design a responsive web app called "Amanat | امانت", a transparent charity platform for Pakistan. Donors give to campaigns run by verified charities. The money is held by a smart contract and released step by step (milestones) directly to the shop, hospital or school doing the work, only after the charity uploads proof and donors have had a 2-minute objection window. Donors who gave before the proof can object; objections worth 30% of the campaign's donations freeze the milestone. Money still locked can be refunded; money already paid out cannot.
+
+Visual direction: [YOUR DIRECTION]. Current style for reference: warm cream paper background (#f5f0e6), near-black text (#18201d), deep green brand colour (#0e5a4c), turmeric accent for money in motion (#b07714), terracotta for locked money (#9c4a2a), serif headlines (Newsreader), friendly sans-serif body (Hanken Grotesk), monospace for numbers and hashes (IBM Plex Mono), an eight-pointed khatam star pattern, small rounded corners, soft shadows. Needs light and dark themes.
+
+Must keep: (1) money stages shown separately: donated, locked, released, delivered, refunded; (2) status badges that show who vouches: recorded on blockchain / submitted, unchecked / reviewed by a person, distinct by shape not just colour; (3) a visible "Sample data / simulated test chain, no real money" notice; (4) beneficiaries never shown by name or face; (5) Urdu text right-to-left in a Nastaliq font; (6) WCAG AA contrast, mobile first.
+
+Roles: visitor, donor, organisation (charity), admin. Public navigation: Campaigns, How it works, Track a donation, Organisations, Documentation, plus Sign in and a Donate button.
+
+
+-------------------------------------------------------------------------------
+PROMPT 2: HOME PAGE
+-------------------------------------------------------------------------------
+Design the Amanat home page. Hero headline "Every rupee, followed home." with the Urdu line "امانت، پوری ایمانداری سے" and a short explanation. Include a simple visual of money flowing: You (donor) → smart contract (locked, no person can withdraw) → paid to the shop, hospital, school. Then: a row of campaign cards raising money; a section "Three words we never mix up": Released (on chain), Delivered (on chain), Audited (reviewed by a person); a refunds section "What we can return, and what we can't"; verified organisations; a short FAQ; a closing call to action. Primary action: Donate. Secondary: Track a donation.
+
+
+-------------------------------------------------------------------------------
+PROMPT 3: CAMPAIGN PAGE
+-------------------------------------------------------------------------------
+Design a campaign detail page for "Flood relief, Dadu" by Dadu Riverbank Trust (verified). Show: cover image or pattern, title, cause tag (Flood), district, story. A money panel with goal 10 AVAX, donated 10, locked 6, released 4, each a separate figure, plus a bar split into released and locked. A donate box (amount in AVAX with an approximate rupee value). A milestone timeline: (1) Buy 500 ration bags, 4 AVAX, paid to Ration shop, status Released, proof "Ration shop receipt #4471"; (2) Deliver to the village, 6 AVAX, to Transport company, status Waiting for proof. Show the objection rule (30% of donations freezes a milestone). A list of latest donations with simulated transaction hashes. A simulated-data notice.
+
+
+-------------------------------------------------------------------------------
+PROMPT 4: TRACK A DONATION
+-------------------------------------------------------------------------------
+Design a "Track a donation" page. A search box for a transaction hash or wallet address. The result shows one donation's journey as a vertical timeline: Given (3 AVAX, date) → Locked in the contract → Proof submitted (unchecked) → Released to Ration shop (on chain) → Delivered (on chain) → Audited (reviewed by a person, not yet). Because donations are pooled, show "your share": released 1.2 AVAX, still locked 1.8 AVAX. Each step shows who vouches for it. Include the simulated-chain notice.
+
+
+-------------------------------------------------------------------------------
+PROMPT 5: DONOR PORTAL, OBJECTIONS
+-------------------------------------------------------------------------------
+Design the donor portal's Objections screen. Left sidebar menu: Overview, My donations, Objections, Refunds. Main area: a card per milestone with proof under review: campaign name, milestone, the proof (receipt label and fingerprint), the objection window countdown (for example 1:27 left), a progress bar of objections toward 30% (now 25%: 2.5 of 10 AVAX), and an "Object to this proof" button with a short explanation of what it does. Explain that only donors who gave before the proof can object, and each vote counts by amount given.
+
+
+-------------------------------------------------------------------------------
+PROMPT 6: DONOR PORTAL, REFUNDS
+-------------------------------------------------------------------------------
+Design the donor portal's Refunds screen using this example: you gave Rs 1,000; Rs 600 was already paid to the shop; Rs 400 is still locked. The campaign was frozen twice, so the Rs 400 can be claimed now with a "Claim refund" button. Explain clearly that the Rs 600 already paid cannot come back automatically. Show claimed and claimable amounts separately.
+
+
+-------------------------------------------------------------------------------
+PROMPT 7: ORGANISATION PORTAL, NEW CAMPAIGN
+-------------------------------------------------------------------------------
+Design the organisation portal's "New campaign" form. Fields: title, cause (flood, food, medical, education, zakat), district, story, funding deadline, completion deadline, objection window (minimum 2 minutes in the demo, 48 hours in production). A milestone builder where each milestone has a title, an amount in AVAX and a destination (a verified shop, hospital or supplier wallet); the goal is the sum of milestones. Explain that destinations can't be changed later and money goes straight to them, never to the organisation.
+
+
+-------------------------------------------------------------------------------
+PROMPT 8: ADMIN PORTAL, ORGANISATION VERIFICATION
+-------------------------------------------------------------------------------
+Design the admin portal's Organisation verification screen: a queue of applications (name, city, registration number, submitted date, status: pending / approved / rejected), and a detail panel with the uploaded registration documents (private), a checklist, and Approve / Reject (with reason) buttons. Note that approving is recorded on the blockchain and that admins can never move donor funds.
+
+
+-------------------------------------------------------------------------------
+PROMPT 9: PUBLIC LEDGER AND ONE TRANSACTION
+-------------------------------------------------------------------------------
+Design a public ledger: a searchable, filterable table of every event (Donated, Proof submitted, Objection cast, Milestone frozen, Milestone released, Refunded) with time, campaign, amount, and a shortened simulated transaction hash with a copy button. Then a transaction detail page: "From Donor wallet → To Amanat contract, 3 AVAX", block number, time, and two boxes: "This proves" (the money left the donor and is held by the contract) and "It doesn't prove" (how it will be spent). Keep the simulated notice.
