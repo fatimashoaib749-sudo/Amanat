@@ -7,11 +7,36 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
-    "test": "node --test"
+    "predev": "prisma generate",
+    "prestart": "prisma generate",
+    "pretest": "prisma generate",
+    "test": "node --env-file-if-exists=.env scripts/prepare-test-db.js && node --env-file-if-exists=.env --test --test-concurrency=1",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:status": "prisma migrate status",
+    "bootstrap-admin": "node --env-file-if-exists=.env scripts/bootstrap-admin.js",
+    "demo": "node --env-file-if-exists=.env scripts/demo.js",
+    "test:demo": "node --test --test-concurrency=1 test-demo/",
+    "demo:walkthrough": "node scripts/walkthrough.js"
   },
   "dependencies": {
     "@amanat/shared": "*",
+    "@fastify/cookie": "^11.1.5",
     "@fastify/cors": "^11.4.3",
-    "fastify": "^5.12.8"
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/rate-limit": "^11.3.0",
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "@electric-sql/pglite-socket": "0.2.19"
   }
 }

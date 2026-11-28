@@ -34,7 +34,9 @@ contracts/cache
 contracts/types
 contracts/ignition/deployments/chain-31337
 
-# Server local data
+# Server local data and generated code
+server/src/generated
+server/data
 server/*.db
 server/*.db-journal
 coverage

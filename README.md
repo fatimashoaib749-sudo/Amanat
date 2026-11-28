@@ -17,6 +17,10 @@ npm run server:dev   # API on http://localhost:8787 (GET /health)
 
 Requires Node 22+. Copy `.env.example` and `server/.env.example` only when you need to change a setting; never commit a filled-in `.env`.
 
+## Hackathon demo backend
+
+See [docs/HACKATHON_DEMO.md](docs/HACKATHON_DEMO.md). `npm run demo -w @amanat/server` runs the real Amanat contract on a **local simulated chain** with demo accounts; no Avalanche, no real money.
+
 ## Repository layout
 
 This repository uses npm workspaces. The frontend lives at the root, and the backend parts sit beside it:

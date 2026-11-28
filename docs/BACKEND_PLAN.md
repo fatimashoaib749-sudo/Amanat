@@ -1,5 +1,7 @@
 # Amanat backend plan
 
+> **Hackathon scope (28 November 2026):** the full backend below is paused. The demo backend is described in [HACKATHON_DEMO.md](HACKATHON_DEMO.md).
+>
 > **Status.** Phase 0 (setup) was approved and committed on 28 November 2026 as `008b00a`. The **financial (F) and governance (G) decisions, and the answers to Q1–Q8, were approved by the owner on 28 November 2026.** The other items (sign-in, database, hosting, organisation application fields, domains) are still **proposed** and not approved.
 >
 > For the full requirements, see [BACKEND_CONTEXT.md](../BACKEND_CONTEXT.md). For the whole project, see [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md).
@@ -9,8 +11,8 @@
 | Part | Job | Technology | Status |
 |---|---|---|---|
 | Smart contract (`contracts/`) | Holds every donation and enforces the money rules. It is the source of truth for money. | Solidity 0.8.28, Hardhat 3, OpenZeppelin 5, Avalanche Fuji | Custody approved (F1). Tooling proposed. |
-| API server (`server/`) | Off-chain records, an index of contract events, sign-in. | Node 22+, Fastify 5 | Proposed |
-| Database | Organisation applications and private documents, campaign content, audits, the event index. | To be chosen and approved before database work (MySQL or PostgreSQL) | Open |
+| API server (`server/`) | Off-chain records, an index of contract events, sign-in. | Node 22+, Fastify 5 | In place; sign-in approved (D3, D4) |
+| Database | Organisation applications and private documents, campaign content, audits, the event index. | PostgreSQL 18 via Prisma 7.10 | Approved (D1, D2) |
 | Evidence files | Receipts and photos. Only their fingerprints go on chain. | IPFS via Pinata, uploaded through the server so the key stays secret | Proposed |
 | Shared (`shared/`) | Network settings, event names, rule values, deployed addresses. | Plain JavaScript | In place |
 
@@ -102,7 +104,7 @@ The owner's master prompt (28 November 2026) lists ten phases. How they map onto
 |---|---|---|---|
 | 0. Setup | (1) Inspection and architecture | Workspaces, `shared/`, Hardhat project, server skeleton | **Done**, `008b00a` |
 | 1. Smart contract | (9) Blockchain, done first | `Amanat.sol` and full local tests. **No Fuji deployment without the owner's explicit approval.** | **Built and tested locally**, not deployed. R1 fixed; R2–R5 decided. |
-| 2. Database and server foundation | (2) Database, (3) Authentication | Stack, ER diagram and schema presented for approval first; then migrations, sign-in, roles | Not started |
+| 2. Database and server foundation | (2) Database, (3) Authentication | Stack, ER diagram and schema presented for approval first; then migrations, sign-in, roles | Design approved ([PHASE2_DESIGN.md](PHASE2_DESIGN.md), D1–D10); in progress |
 | 3. Organisations and campaigns | (4) | Applications, verification, campaign records | Not started |
 | 4. Donations and the event index | (5) | Donation records confirmed from the chain | Not started |
 | 5. Fund tracking and refunds | (6) | Fund status history, refund records | Not started |
@@ -150,12 +152,10 @@ The owner accepted the recommendation for each risk.
 
 ## Other open items
 
-- Sign-in: wallet only, or email and password accounts with linked wallets (the master prompt asks for password hashing). Decide before Phase 2.
 - Payment provider: under F1/F9 donations are on-chain AVAX, so a payment is "verified" by its confirmed blockchain receipt. No fiat provider until one is agreed.
-- Database: MySQL (the owner's experience) or PostgreSQL, with reasoning, before Phase 2.
 - Advance and balance percentages for supplier payments; how delivery codes reach families.
 - Pinata account and key, before evidence uploads.
-- Prisma's current `latest` release is a release candidate (8.0.0-rc). Choose a stable database library version.
+- Email provider for verification and password reset (D6).
 
 ## Progress log
 
@@ -165,3 +165,7 @@ The owner accepted the recommendation for each risk.
 | 28 Nov 2026 | F1–F11 and G1–G8 recorded as owner-approved. Q1–Q8 raised, then answered (recommendations accepted). |
 | 28 Nov 2026 | Phase 1: `Amanat.sol` built; not deployed. Risks R1–R5 raised. |
 | 28 Nov 2026 | R1–R5 decided (recommendations accepted). R1 fixed in `submitProof`; 65 contract and 8 server tests pass. |
+| 28 Nov 2026 | Phase 2 design proposed (docs/PHASE2_DESIGN.md): database, sign-in, permissions, schema, API. Decisions D1–D10 awaiting the owner. |
+| 28 Nov 2026 | D1–D10 approved (recommendations accepted): PostgreSQL 18, Prisma 7.10, SIWE plus optional email/password, server-side sessions. |
+| 28 Nov 2026 | Phase 2 code written (schema, migration, sign-in, sessions, roles, activity log, tests). Waiting for the owner to create the local databases (D9) before the tests can run. |
+| 28 Nov 2026 | **Scope changed to a hackathon MVP** (owner). Full backend paused; Phase 2 work kept uncommitted in the working tree. Demo backend built ([HACKATHON_DEMO.md](HACKATHON_DEMO.md)): real Amanat contract on a local simulated Hardhat chain, demo accounts, JSON store, 9 end-to-end API tests passing. Not deployed to Fuji. |

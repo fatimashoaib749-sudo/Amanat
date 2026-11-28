@@ -1,0 +1,188 @@
+// Amanat database schema (PostgreSQL 18, Prisma 7).
+// Design and reasoning: docs/PHASE2_DESIGN.md. Phase 2 creates the identity and
+// access tables (§5.1); later phases add their own tables with their own migrations.
+//
+// Conventions:
+// - Wallet addresses are stored lowercase (CHECK constraints in the migration SQL).
+// - Rules Prisma can't express (partial unique indexes, CHECKs, the append-only
+//   trigger on activity_log) live in the migration SQL and are listed in each model's comment.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+enum Role {
+  admin
+  auditor
+}
+
+/// A person using Amanat. Every signed-in user is a donor; other roles come from
+/// role_grants (admin, auditor) or, later, organisation membership.
+/// SQL extras: email is case-insensitive (citext).
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  displayName     String?    @map("display_name") @db.VarChar(80)
+  email           String?    @unique @db.Citext
+  emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  status          UserStatus @default(active)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  wallets       UserWallet[]
+  password      PasswordCredential?
+  emailTokens   EmailToken[]
+  sessions      Session[]
+  roleGrants    RoleGrant[]          @relation("grantee")
+  grantsGiven   RoleGrant[]          @relation("granter")
+  grantsRevoked RoleGrant[]          @relation("revoker")
+  activity      ActivityLog[]
+  idempotency   IdempotencyKey[]
+
+  @@map("users")
+}
+
+/// A wallet a user has proved they control (by signing a SIWE message).
+/// SQL extras: address format CHECK; at most one primary wallet per user (partial unique index).
+model UserWallet {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  address   String   @unique @db.Char(42)
+  isPrimary Boolean  @default(false) @map("is_primary")
+  linkedAt  DateTime @default(now()) @map("linked_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("user_wallets")
+}
+
+/// Optional email/password sign-in (D3). The hash is Argon2id and is never returned by the API.
+model PasswordCredential {
+  userId         String    @id @map("user_id") @db.Uuid
+  passwordHash   String    @map("password_hash")
+  failedAttempts Int       @default(0) @map("failed_attempts")
+  lockedUntil    DateTime? @map("locked_until") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("password_credentials")
+}
+
+/// Single-use challenge for wallet sign-in. Expires after 10 minutes.
+/// SQL extras: address format CHECK.
+model AuthNonce {
+  nonce     String    @id @db.VarChar(32)
+  address   String    @db.Char(42)
+  purpose   String    @db.VarChar(16) // "signin" or "link"
+  issuedAt  DateTime  @default(now()) @map("issued_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("auth_nonces")
+}
+
+/// A signed-in browser. Only a SHA-256 hash of the session token is stored; the CSRF
+/// token is derived from the session token, so it never needs storing.
+model Session {
+  tokenHash    String    @id @map("token_hash") @db.Char(64)
+  userId       String    @map("user_id") @db.Uuid
+  method       String    @db.VarChar(16) // "siwe" or "password"
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  lastSeenAt   DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  userAgent    String?   @map("user_agent") @db.VarChar(200)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Single-use links for verifying an email address or resetting a password (D6).
+/// Only a hash of the token is stored. SQL extras: purpose CHECK.
+model EmailToken {
+  tokenHash String    @id @map("token_hash") @db.Char(64)
+  userId    String    @map("user_id") @db.Uuid
+  purpose   String    @db.VarChar(16) // "verify" or "reset"
+  email     String    @db.Citext
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("email_tokens")
+}
+
+/// Admin and auditor roles (G8, D5). Revoking keeps the row, so history is never lost.
+/// SQL extras: one ACTIVE grant per (user, role) (partial unique index); a reason is required.
+model RoleGrant {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  role      Role
+  reason    String    @db.VarChar(500)
+  grantedBy String?   @map("granted_by") @db.Uuid // null only for the bootstrap admin
+  grantedAt DateTime  @default(now()) @map("granted_at") @db.Timestamptz(3)
+  revokedBy String?   @map("revoked_by") @db.Uuid
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  user    User  @relation("grantee", fields: [userId], references: [id], onDelete: Restrict)
+  granter User? @relation("granter", fields: [grantedBy], references: [id], onDelete: Restrict)
+  revoker User? @relation("revoker", fields: [revokedBy], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("role_grants")
+}
+
+/// Who did what, to which record, when. APPEND-ONLY: a trigger rejects UPDATE and DELETE.
+model ActivityLog {
+  id          BigInt   @id @default(autoincrement())
+  actorUserId String?  @map("actor_user_id") @db.Uuid
+  actorWallet String?  @map("actor_wallet") @db.Char(42)
+  action      String   @db.VarChar(60)
+  entityType  String   @map("entity_type") @db.VarChar(40)
+  entityId    String   @map("entity_id") @db.VarChar(80)
+  before      Json?
+  after       Json?
+  requestId   String?  @map("request_id") @db.VarChar(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId])
+  @@index([actorUserId])
+  @@index([createdAt])
+  @@map("activity_log")
+}
+
+/// Remembers the first response to a POST sent with an Idempotency-Key header,
+/// so a retried request returns the same result instead of creating a duplicate.
+model IdempotencyKey {
+  userId         String   @map("user_id") @db.Uuid
+  key            String   @db.VarChar(80)
+  route          String   @db.VarChar(120)
+  requestHash    String   @map("request_hash") @db.Char(64)
+  responseStatus Int      @map("response_status")
+  responseBody   Json     @map("response_body")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([userId, key])
+  @@map("idempotency_keys")
+}
