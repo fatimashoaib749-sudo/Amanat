@@ -22,3 +22,19 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets (examples are committed, real values never)
+.env
+.env.*
+!.env.example
+
+# Contracts build output
+contracts/artifacts
+contracts/cache
+contracts/types
+contracts/ignition/deployments/chain-31337
+
+# Server local data
+server/*.db
+server/*.db-journal
+coverage

@@ -1,0 +1,8 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "address": null,
+  "deployedAt": null,
+  "startBlock": null,
+  "note": "Filled in by contracts/scripts after the Amanat contract is deployed (Phase 1)."
+}

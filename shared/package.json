@@ -1,0 +1,11 @@
+{
+  "name": "@amanat/shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Constants shared by the Amanat frontend, contracts and server: networks, event names, deployed addresses.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./deployments/*": "./deployments/*"
+  }
+}

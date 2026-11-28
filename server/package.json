@@ -1,0 +1,17 @@
+{
+  "name": "@amanat/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Amanat API: off-chain records, blockchain event index, wallet sign-in. Never moves donor funds.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/index.js",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@amanat/shared": "*",
+    "@fastify/cors": "^11.4.3",
+    "fastify": "^5.12.8"
+  }
+}

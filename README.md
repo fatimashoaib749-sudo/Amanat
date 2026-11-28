@@ -2,7 +2,7 @@
 
 A charity hub for Pakistan where donations are held by a smart contract, paid step by step directly to the shops, hospitals and schools doing the work, and shown to everyone along the way. Built for BASECAMP 2026 on Avalanche.
 
-> **Status: frontend only, on sample data.** The smart contract, backend and file storage are not built yet. Every organisation, campaign, transaction and amount in the app is simulated and labelled as such. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the full requirements, architecture and open decisions.
+> **Status: frontend complete on sample data; backend in progress** (Phase 0 of 7 done, see [docs/BACKEND_PLAN.md](docs/BACKEND_PLAN.md)). The smart contract, API and file storage are not working yet. Every organisation, campaign, transaction and amount in the app is simulated and labelled as such. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the full requirements, architecture and open decisions.
 
 ## Run it
 
@@ -11,9 +11,23 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 npm run lint
+npm test             # contract and server tests
+npm run server:dev   # API on http://localhost:8787 (GET /health)
 ```
 
-Requires Node 20+.
+Requires Node 22+. Copy `.env.example` and `server/.env.example` only when you need to change a setting; never commit a filled-in `.env`.
+
+## Repository layout
+
+This repository uses npm workspaces. The frontend lives at the root, and the backend parts sit beside it:
+
+| Folder | What it is |
+|---|---|
+| `src/`, `public/` | The React + Vite frontend |
+| `contracts/` | The Solidity smart contract, built with Hardhat 3 (`npm run contracts:test`) |
+| `server/` | The Fastify API: off-chain records, event index, wallet sign-in. It never moves funds. |
+| `shared/` | Network settings, event names and deployed addresses, used by all three |
+| `docs/` | [Backend plan and proposed defaults](docs/BACKEND_PLAN.md), [Fuji wallet setup](docs/FUJI_SETUP.md) |
 
 ## What's in the app
 
