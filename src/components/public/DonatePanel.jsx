@@ -3,6 +3,7 @@ import { Heart, Info } from 'lucide-react'
 import Button from '../ui/Button.jsx'
 import MoneyBar from './MoneyBar.jsx'
 import { formatAvax, formatPkr, avaxToPkr } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 
 const QUICK = [0.5, 1, 2, 5]
 
@@ -14,6 +15,7 @@ export default function DonatePanel({ campaign }) {
   const [amount, setAmount] = useState('1')
   const [notice, setNotice] = useState(false)
   const id = useId()
+  const { rate, rateLabel, formatMoney } = useCurrency()
   const value = Number(amount)
   const valid = Number.isFinite(value) && value > 0
   const closed = campaign.status !== 'active'
@@ -22,8 +24,8 @@ export default function DonatePanel({ campaign }) {
     <aside aria-labelledby={`${id}-h`} className="flex flex-col gap-5 rounded-lg border border-line bg-paper-raised p-6 shadow-1">
       <div>
         <h2 id={`${id}-h`} className="sr-only">Donate</h2>
-        <p className="font-display text-3xl text-ink tabular-nums">{formatAvax(campaign.money.raised)}</p>
-        <p className="text-sm text-ink-3">raised of {formatAvax(campaign.goal)} · {campaign.donors} donors</p>
+        <p className="font-display text-3xl text-ink tabular-nums">{formatMoney(campaign.money.raised)}</p>
+        <p className="text-sm text-ink-3">raised of {formatMoney(campaign.goal)} · {campaign.donors} donors</p>
       </div>
       <MoneyBar money={campaign.money} />
 
@@ -63,7 +65,7 @@ export default function DonatePanel({ campaign }) {
               className="h-11 rounded-[var(--radius-seal)] border border-line-strong bg-paper px-3 font-mono text-ink tabular-nums"
             />
             <p id={`${id}-pkr`} className="text-xs text-ink-3">
-              {valid ? `≈ ${formatPkr(avaxToPkr(value))} at a sample rate` : 'Enter an amount greater than 0'}
+              {valid ? `≈ ${formatPkr(avaxToPkr(value, rate))} (${rateLabel})` : 'Enter an amount greater than 0'}
             </p>
           </fieldset>
           <Button type="submit" size="lg" disabled={!valid}><Heart className="size-4" aria-hidden="true" /> Donate {valid ? formatAvax(value) : ''}</Button>

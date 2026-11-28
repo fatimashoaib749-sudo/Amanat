@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react'
 import { Wordmark, MarkArch } from '../components/brand/Logo.jsx'
 import PatternRule from '../components/brand/PatternRule.jsx'
 import ThemeToggle from '../components/ui/ThemeToggle.jsx'
+import CurrencyToggle from '../components/ui/CurrencyToggle.jsx'
 import Button from '../components/ui/Button.jsx'
 import BackLink from '../components/ui/BackLink.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
@@ -70,6 +71,7 @@ export default function PublicLayout() {
 
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden xl:block"><ThemeToggle compact /></span>
+            <span className="hidden xl:block"><CurrencyToggle compact /></span>
             <Link to={role ? role.home : '/connect'} className="hidden text-[0.9375rem] font-medium text-ink-2 hover:text-ink sm:block">
               {role ? 'Dashboard' : 'Sign in'}
             </Link>
@@ -98,7 +100,10 @@ export default function PublicLayout() {
               ))}
             </nav>
             <div className="mt-4 flex items-center justify-between gap-3">
-              <ThemeToggle />
+              <div className="flex flex-wrap items-center gap-2">
+                <ThemeToggle />
+                <CurrencyToggle />
+              </div>
               <div className="flex items-center gap-3">
                 <Link to={role ? role.home : '/connect'} className="font-medium text-ink-2">{role ? 'Dashboard' : 'Sign in'}</Link>
                 <Button as={Link} to="/campaigns" size="sm">Donate</Button>

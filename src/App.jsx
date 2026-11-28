@@ -3,6 +3,7 @@ import { createBrowserRouter, RouterProvider, Link } from 'react-router'
 import PublicLayout from './layouts/PublicLayout.jsx'
 import PortalLayout from './layouts/PortalLayout.jsx'
 import { SessionProvider } from './auth/session.jsx'
+import { CurrencyProvider } from './currency/currency.jsx'
 import RequireRole from './auth/RequireRole.jsx'
 
 const page = (load) => lazy(load)
@@ -106,8 +107,10 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <SessionProvider>
-      <RouterProvider router={router} />
-    </SessionProvider>
+    <CurrencyProvider>
+      <SessionProvider>
+        <RouterProvider router={router} />
+      </SessionProvider>
+    </CurrencyProvider>
   )
 }

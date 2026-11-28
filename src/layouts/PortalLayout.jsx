@@ -5,6 +5,7 @@ import { useSession } from '../auth/session.jsx'
 import { authApi, isAuthEnabled } from '../lib/apiClient.js'
 import { Wordmark, MarkArch } from '../components/brand/Logo.jsx'
 import ThemeToggle from '../components/ui/ThemeToggle.jsx'
+import CurrencyToggle from '../components/ui/CurrencyToggle.jsx'
 import HashChip from '../components/ui/HashChip.jsx'
 import BackLink from '../components/ui/BackLink.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
@@ -75,7 +76,10 @@ export default function PortalLayout() {
         <span className="font-semibold text-ink">{user?.displayName || user?.email || `Demo ${role.label.toLowerCase()}`}</span>
         <HashChip kind="address" value={wallet} sample={!user} />
       </div>
-      <ThemeToggle />
+      <div className="flex flex-col gap-2">
+        <ThemeToggle />
+        <CurrencyToggle />
+      </div>
       <div className="flex flex-col gap-1 text-sm">
         <Link to="/" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink">Public site <ArrowUpRight className="size-3.5" aria-hidden="true" /></Link>
         <button type="button" onClick={leave} className="inline-flex items-center gap-1.5 text-left text-ink-2 hover:text-ink">

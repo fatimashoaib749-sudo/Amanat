@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { ArrowRight, BadgeCheck, ChevronDown } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getCampaigns, getOrganisations, getPlatformStats } from '../../services/index.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import Button from '../../components/ui/Button.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import { SampleTag } from '../../components/ui/Sample.jsx'
@@ -31,12 +31,13 @@ function SectionHead({ kicker, title, children, action }) {
 
 function Stats() {
   const { data, loading, error, retry } = useAsync(getPlatformStats, [])
+  const { formatMoney } = useCurrency()
   if (loading) return <LoadingState rows={1} />
   if (error) return <ErrorState onRetry={retry}>Platform totals could not be loaded.</ErrorState>
   const items = [
-    ['Raised', formatAvax(data.raised, 1)],
-    ['Locked in contract', formatAvax(data.locked, 1)],
-    ['Released to destinations', formatAvax(data.released, 1)],
+    ['Raised', formatMoney(data.raised, 1)],
+    ['Locked in contract', formatMoney(data.locked, 1)],
+    ['Released to destinations', formatMoney(data.released, 1)],
     ['Campaigns', data.campaigns],
     ['Verified organisations', data.verifiedOrgs],
   ]

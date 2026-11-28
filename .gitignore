@@ -40,3 +40,6 @@ server/data
 server/*.db
 server/*.db-journal
 coverage
+
+# Browser test artifacts
+.playwright-mcp/
