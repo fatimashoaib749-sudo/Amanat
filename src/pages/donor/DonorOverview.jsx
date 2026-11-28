@@ -2,13 +2,14 @@ import { Link } from 'react-router'
 import { ArrowRight, Vote } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getDonorDonations, getDonorObjections } from '../../services/portal.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { PageHeader, StatGrid, Panel } from '../../components/app/Portal.jsx'
 import Button from '../../components/ui/Button.jsx'
 import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States.jsx'
 import DonationList from './DonationList.jsx'
 
 export default function DonorOverview() {
+  const { formatMoney } = useCurrency()
   const dons = useAsync(getDonorDonations, [])
   const obj = useAsync(getDonorObjections, [])
 
@@ -28,9 +29,9 @@ export default function DonorOverview() {
 
       <StatGrid
         items={[
-          ['Given', formatAvax(sum('amount')), `${list.length} donations`],
-          ['Share released', formatAvax(sum('releasedShare'))],
-          ['Share locked', formatAvax(sum('lockedShare'))],
+          ['Given', formatMoney(sum('amount')), `${list.length} donations`],
+          ['Share released', formatMoney(sum('releasedShare'))],
+          ['Share locked', formatMoney(sum('lockedShare'))],
           ['Campaigns supported', new Set(list.map((d) => d.campaignId).filter(Boolean)).size],
         ]}
       />

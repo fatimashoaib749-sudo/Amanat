@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 
 const W = 900
 const H = 260
@@ -17,6 +17,7 @@ function niceMax(v) {
  * Grouped thin bars with a 2px gap; hover a week for exact values.
  */
 export default function WeeklyChart({ series }) {
+  const { display, formatMoney } = useCurrency()
   const [hi, setHi] = useState(null)
   const max = niceMax(Math.max(...series.map((s) => Math.max(s.donated, s.released)), 1))
   const plotW = W - PAD.l - PAD.r
@@ -33,14 +34,14 @@ export default function WeeklyChart({ series }) {
         <li className="inline-flex items-center gap-2"><span className="size-3 rounded-sm bg-seal" aria-hidden="true" /> Donated into the contract</li>
         <li className="inline-flex items-center gap-2"><span className="size-3 rounded-sm bg-thread" aria-hidden="true" /> Released to destinations</li>
       </ul>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label={`Weekly donations and releases in AVAX across ${series.length} weeks. A table view follows.`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" role="img" aria-label={`Weekly donations and releases in ${display === 'pkr' ? 'PKR' : 'AVAX'} across ${series.length} weeks. A table view follows.`}>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="1" />
-            <text x={PAD.l - 8} y={y(t)} dy="0.35em" textAnchor="end" className="fill-ink-3 font-sans text-[11px] tabular-nums">{t}</text>
+            <text x={PAD.l - 8} y={y(t)} dy="0.35em" textAnchor="end" className="fill-ink-3 font-sans text-[11px] tabular-nums">{formatMoney(t, 0).replace(/ AVAX$/, '')}</text>
           </g>
         ))}
-        <text x={PAD.l - 8} y={PAD.t - 2} textAnchor="end" className="fill-ink-3 font-sans text-[10px]" dy="-0.2em">AVAX</text>
+        <text x={PAD.l - 8} y={PAD.t - 2} textAnchor="end" className="fill-ink-3 font-sans text-[10px]" dy="-0.2em">{display === 'pkr' ? 'PKR' : 'AVAX'}</text>
         {series.map((s, i) => {
           const x = PAD.l + i * slot + slot / 2
           return (
@@ -57,8 +58,8 @@ export default function WeeklyChart({ series }) {
         <div role="status" className="pointer-events-none absolute top-8 z-10 rounded-md border border-line bg-paper-raised px-3 py-2 text-xs shadow-2"
           style={{ left: `clamp(0px, calc(${((PAD.l + hi * slot + slot / 2) / W) * 100}% - 6rem), calc(100% - 12rem))` }}>
           <p className="font-semibold text-ink">Week of {label(series[hi].week)}</p>
-          <p className="text-ink-2">Donated {formatAvax(series[hi].donated)} ({series[hi].donations} gifts)</p>
-          <p className="text-ink-2">Released {formatAvax(series[hi].released)}</p>
+          <p className="text-ink-2">Donated {formatMoney(series[hi].donated)} ({series[hi].donations} gifts)</p>
+          <p className="text-ink-2">Released {formatMoney(series[hi].released)}</p>
         </div>
       )}
     </div>

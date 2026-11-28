@@ -2,7 +2,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getLedger, getNetworkStats, EVENT_TYPES } from '../../services/ledger.js'
-import { formatAvax, shortHash } from '../../lib/format.js'
+import { shortHash } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import EventBadge from '../../components/chain/EventBadge.jsx'
 import HashChip from '../../components/ui/HashChip.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -41,6 +42,7 @@ function Stats() {
 }
 
 export default function Ledger() {
+  const { formatMoney } = useCurrency()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const type = params.get('type') || ''
@@ -124,7 +126,7 @@ export default function Ledger() {
                       <td className="px-4 py-3 text-ink-2 tabular-nums">{e.at}</td>
                       <td className="max-w-[14rem] truncate px-4 py-3"><Link to={`/campaigns/${e.campaignId}`} className="text-ink hover:underline" title={e.campaign?.title}>{e.campaign?.title}</Link></td>
                       <td className="px-4 py-3 font-mono text-[0.8125rem] text-ink-3">{shortHash(e.from)} → {shortHash(e.to)}</td>
-                      <td className="px-4 py-3 text-right font-medium text-ink tabular-nums">{e.value ? formatAvax(e.value) : '—'}</td>
+                      <td className="px-4 py-3 text-right font-medium text-ink tabular-nums">{e.value ? formatMoney(e.value) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>

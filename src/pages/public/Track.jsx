@@ -3,7 +3,8 @@ import { Search } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { isDemoEnabled } from '../../services/demoApi.js'
 import { loadTrack } from '../../services/liveTrack.js'
-import { formatAvax, shortHash } from '../../lib/format.js'
+import { shortHash } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import BackLink from '../../components/ui/BackLink.jsx'
 import DonationFlow from '../../components/chain/DonationFlow.jsx'
 import JourneyTimeline from '../../components/ui/JourneyTimeline.jsx'
@@ -28,19 +29,20 @@ function DemoRequired() {
 }
 
 function Facts({ data }) {
+  const { formatMoney } = useCurrency()
   const { donated, campaign, chain } = data
   const money = campaign?.money
   const amount = donated?.args?.amount?.avax
   const items = [
-    ['Donation', amount ? formatAvax(amount) : '—'],
+    ['Donation', amount ? formatMoney(amount) : '—'],
     ['Donor wallet', donated?.args?.donor ? shortHash(donated.args.donor, 10, 8) : '—'],
     ['Block', donated?.blockNumber !== undefined ? `#${donated.blockNumber}` : '—'],
     ['Log index', donated?.logIndex ?? '—'],
     ['Transaction', donated?.txHash ? shortHash(donated.txHash, 10, 8) : '—'],
-    ['Campaign donated', money?.donated?.avax ? formatAvax(money.donated.avax) : '—'],
-    ['Locked in contract', money?.locked?.avax ? formatAvax(money.locked.avax) : '—'],
-    ['Released to destinations', money?.released?.avax ? formatAvax(money.released.avax) : '—'],
-    ['Refund pool', money?.refundPool?.avax ? formatAvax(money.refundPool.avax) : '—'],
+    ['Campaign donated', money?.donated?.avax ? formatMoney(money.donated.avax) : '—'],
+    ['Locked in contract', money?.locked?.avax ? formatMoney(money.locked.avax) : '—'],
+    ['Released to destinations', money?.released?.avax ? formatMoney(money.released.avax) : '—'],
+    ['Refund pool', money?.refundPool?.avax ? formatMoney(money.refundPool.avax) : '—'],
     ['Recorded on', chain?.simulated ? 'Local test chain' : 'Contract events'],
   ]
 

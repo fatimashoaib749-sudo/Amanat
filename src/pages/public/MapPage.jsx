@@ -5,7 +5,7 @@ import BackLink from '../../components/ui/BackLink.jsx'
 import useAsync from '../../lib/useAsync.js'
 import { getCampaigns, getOrganisations } from '../../services/index.js'
 import { DOMAIN_LIST, DOMAINS } from '../../data/domains.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { SampleTag } from '../../components/ui/Sample.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States.jsx'
@@ -34,6 +34,7 @@ function markerStyle(p) {
 }
 
 function LocationCard({ point, onFocus }) {
+  const { formatMoney } = useCurrency()
   const content = (
     <>
       <span className="flex items-start gap-2.5">
@@ -42,7 +43,7 @@ function LocationCard({ point, onFocus }) {
       </span>
       <span className="pl-5.5 text-xs text-ink-3">{point.subtitle || 'Region not provided'}</span>
       <span className="mt-auto flex flex-wrap items-center gap-2 pl-5.5 text-xs text-ink-2">
-        {point.kind === 'campaign' && <>{DOMAINS[point.domain]?.short ?? 'Cause'} · {formatAvax(point.amount ?? 0)} raised</>}
+        {point.kind === 'campaign' && <>{DOMAINS[point.domain]?.short ?? 'Cause'} · {formatMoney(point.amount ?? 0)} raised</>}
         {point.completed && <StatusBadge status="campaign_completed" size="sm" />}
         {point.verification && <StatusBadge status={point.verification} size="sm" />}
       </span>

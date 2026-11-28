@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
 import { ChevronRight } from 'lucide-react'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import CampaignVisual from '../../components/public/CampaignVisual.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 
 export default function DonationList({ donations }) {
+  const { formatMoney } = useCurrency()
   const items = Array.isArray(donations) ? donations : []
   return (
     <ul className="flex flex-col divide-y divide-line">
@@ -18,13 +19,13 @@ export default function DonationList({ donations }) {
                 <p className="truncate font-medium text-ink">{d.campaign?.title ?? 'Campaign'}</p>
                 <p className="text-sm text-ink-3 tabular-nums">{d.at} · {d.campaign?.org?.name}</p>
                 <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
-                  <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-thread" />Released {formatAvax(d.releasedShare, 3)}</span>
-                  <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-seal" />Locked {formatAvax(d.lockedShare, 3)}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-thread" />Released {formatMoney(d.releasedShare, 3)}</span>
+                  <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-seal" />Locked {formatMoney(d.lockedShare, 3)}</span>
                   {frozen && <StatusBadge status="frozen" size="sm" />}
                 </div>
               </div>
               <span className="flex items-center gap-2">
-                <span className="font-display text-lg text-ink tabular-nums">{formatAvax(d.amount)}</span>
+                <span className="font-display text-lg text-ink tabular-nums">{formatMoney(d.amount)}</span>
                 <ChevronRight className="size-4 text-ink-3" aria-hidden="true" />
               </span>
             </Link>

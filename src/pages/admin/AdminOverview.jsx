@@ -3,12 +3,13 @@ import { ArrowRight } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getApplications, getFrozenCases, getActivity } from '../../services/portal.js'
 import { getPlatformStats } from '../../services/index.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { PageHeader, StatGrid, Panel } from '../../components/app/Portal.jsx'
 import { LoadingState, ErrorState } from '../../components/ui/States.jsx'
 import ActivityList from './ActivityList.jsx'
 
 export default function AdminOverview() {
+  const { formatMoney } = useCurrency()
   const stats = useAsync(getPlatformStats, [])
   const apps = useAsync(getApplications, [])
   const frozen = useAsync(getFrozenCases, [])
@@ -23,7 +24,7 @@ export default function AdminOverview() {
   const appList = Array.isArray(apps.data) ? apps.data : []
   const frozenList = Array.isArray(frozen.data) ? frozen.data : []
   const events = Array.isArray(act.data) ? act.data : []
-  const money = (v) => Number.isFinite(v) ? formatAvax(v, 1) : '—'
+  const money = (v) => Number.isFinite(v) ? formatMoney(v, 1) : '—'
   const figure = (v) => Number.isFinite(v) ? v : '—'
   const actions = [
     ['/admin/verification', 'Review applications', appList.length],

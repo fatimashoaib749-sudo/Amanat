@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import useAsync from '../../lib/useAsync.js'
 import { getDonorObjections } from '../../services/portal.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { PageHeader, Panel, SimulatedAction } from '../../components/app/Portal.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import HashChip from '../../components/ui/HashChip.jsx'
@@ -23,6 +23,7 @@ function TallyBar({ tally }) {
 }
 
 export default function DonorObjections() {
+  const { formatMoney } = useCurrency()
   const { data, loading, error, retry } = useAsync(getDonorObjections, [])
   const list = Array.isArray(data) ? data : []
 
@@ -44,14 +45,14 @@ export default function DonorObjections() {
                 <div className="flex flex-col gap-3 text-sm">
                   <p className="text-ink-2">Evidence: <span className="text-ink">{o.milestone?.proof?.label}</span>, submitted {o.milestone?.proof?.submittedAt}</p>
                   <HashChip label="Fingerprint" value={o.milestone?.proof?.hash} sample />
-                  <p className="text-ink-2">Would pay <span className="font-medium text-ink">{formatAvax(o.milestone?.amount)}</span> to {o.milestone?.destination?.name}.</p>
+                  <p className="text-ink-2">Would pay <span className="font-medium text-ink">{formatMoney(o.milestone?.amount)}</span> to {o.milestone?.destination?.name}.</p>
                   <p className="text-xs text-ink-3">The evidence file will appear here when storage is connected.</p>
                   <Link to={`/campaigns/${o.campaign?.id}`} className="text-sm font-medium text-amanat underline underline-offset-2">Open campaign</Link>
                 </div>
                 <div className="flex flex-col gap-4">
                   <TallyBar tally={o.tally} />
                   <p className="text-sm text-ink-2">
-                    Your weight: {formatAvax(o.myAmount)} given, {((Number(o.weight) || 0) * 100).toFixed(1)}% of campaign donations.
+                    Your weight: {formatMoney(o.myAmount)} given, {((Number(o.weight) || 0) * 100).toFixed(1)}% of campaign donations.
                   </p>
                   {o.open ? (
                     <SimulatedAction

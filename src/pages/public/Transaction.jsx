@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router'
 import { ChevronRight, ArrowDown, Route } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getTransaction, EVENT_TYPES } from '../../services/ledger.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import EventBadge from '../../components/chain/EventBadge.jsx'
 import HashChip from '../../components/ui/HashChip.jsx'
 import Amount from '../../components/ui/Amount.jsx'
@@ -28,6 +28,7 @@ function party(addr, e) {
 }
 
 export default function Transaction() {
+  const { formatMoney } = useCurrency()
   const { hash } = useParams()
   const { data: e, loading, error, retry } = useAsync(() => getTransaction(hash), [hash])
 
@@ -61,7 +62,7 @@ export default function Transaction() {
         <div className="flex-1"><p className="text-xs uppercase tracking-wider text-ink-3">From</p><p className="font-semibold text-ink">{party(e.from, e)}</p></div>
         <div className="flex items-center justify-center gap-2 text-thread-text">
           <ArrowDown className="size-5 sm:-rotate-90" aria-hidden="true" />
-          {e.value ? <span className="font-display text-xl">{formatAvax(e.value)}</span> : <span className="text-sm text-ink-3">no money moved</span>}
+          {e.value ? <span className="font-display text-xl">{formatMoney(e.value)}</span> : <span className="text-sm text-ink-3">no money moved</span>}
         </div>
         <div className="flex-1 sm:text-right"><p className="text-xs uppercase tracking-wider text-ink-3">To</p><p className="font-semibold text-ink">{party(e.to, e)}</p></div>
       </section>
@@ -77,7 +78,7 @@ export default function Transaction() {
         <Row label="Timestamp"><span className="tabular-nums">{e.at} UTC</span></Row>
         <Row label="From"><HashChip kind="address" value={e.from} sample /></Row>
         <Row label="To"><HashChip kind="address" value={e.to} sample /></Row>
-        <Row label="Value">{e.value ? <Amount avax={e.value} size="sm" /> : '0 AVAX'}</Row>
+        <Row label="Value">{e.value ? <Amount avax={e.value} size="sm" /> : formatMoney(0)}</Row>
         <Row label="Campaign">
           {e.campaign?.id ? <Link to={`/campaigns/${e.campaign.id}`} className="text-amanat underline underline-offset-2">{e.campaign.title}</Link> : 'Campaign'}{' '}
           <span className="text-ink-3">· {e.campaign?.org?.name}</span>

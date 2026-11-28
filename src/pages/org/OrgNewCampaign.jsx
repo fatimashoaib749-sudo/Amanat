@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { Plus, Trash2, Info } from 'lucide-react'
 import { DOMAIN_LIST } from '../../data/domains.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { PageHeader, Panel } from '../../components/app/Portal.jsx'
 import Button from '../../components/ui/Button.jsx'
 
@@ -23,6 +23,7 @@ function Field({ id, label, error, hint, children }) {
 }
 
 export default function OrgNewCampaign() {
+  const { formatMoney } = useCurrency()
   const id = useId()
   const [f, setF] = useState({ title: '', domain: 'flood', district: '', province: 'Sindh', summary: '' })
   const [ms, setMs] = useState([blank()])
@@ -98,7 +99,7 @@ export default function OrgNewCampaign() {
           </div>
         </Panel>
 
-        <Panel title={`Milestones · goal ${formatAvax(goal)}`}>
+        <Panel title={`Milestones · goal ${formatMoney(goal)}`}>
           <ol className="flex flex-col gap-6">
             {ms.map((m, i) => (
               <li key={i} className="flex flex-col gap-4 rounded-md border border-line bg-paper p-4">
@@ -146,9 +147,9 @@ export default function OrgNewCampaign() {
           <div role="status" className="flex gap-3 rounded-lg border border-dashed border-line-strong bg-paper-sunken p-5">
             <Info className="mt-0.5 size-5 shrink-0 text-thread-text" aria-hidden="true" />
             <div className="text-sm text-ink-2">
-              <p><strong className="text-ink">Simulated.</strong> Would call <code className="font-mono text-ink">createCampaign()</code> for {formatAvax(preview.goal)} across {preview.milestones.length} milestone{preview.milestones.length > 1 ? 's' : ''}. Nothing was sent.</p>
+              <p><strong className="text-ink">Simulated.</strong> Would call <code className="font-mono text-ink">createCampaign()</code> for {formatMoney(preview.goal)} across {preview.milestones.length} milestone{preview.milestones.length > 1 ? 's' : ''}. Nothing was sent.</p>
               <ul className="mt-2 list-disc pl-5">
-                {preview.milestones.map((m, i) => <li key={i}>{m.title}: {formatAvax(Number(m.amount))} → {m.destName}</li>)}
+                {preview.milestones.map((m, i) => <li key={i}>{m.title}: {formatMoney(Number(m.amount))} → {m.destName}</li>)}
               </ul>
             </div>
           </div>

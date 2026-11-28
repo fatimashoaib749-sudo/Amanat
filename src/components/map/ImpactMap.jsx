@@ -3,7 +3,7 @@ import { Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl } from 'mapl
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { MAP_STYLES, PAKISTAN_VIEW } from '../../config/map.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 
 setWorkerUrl(workerUrl)
 
@@ -23,6 +23,8 @@ const LEGEND = [
 ]
 
 export default function ImpactMap({ points, focus, onNavigate, reduceMotion }) {
+  const { formatMoney } = useCurrency()
+  const moneyRef = useRef(formatMoney)
   const box = useRef(null)
   const map = useRef(null)
   const popup = useRef(null)
@@ -32,6 +34,10 @@ export default function ImpactMap({ points, focus, onNavigate, reduceMotion }) {
   const motionRef = useRef(reduceMotion)
   const [failed, setFailed] = useState(false)
   const [ring, setRing] = useState(false)
+
+  useEffect(() => {
+    moneyRef.current = formatMoney
+  }, [formatMoney])
 
   useEffect(() => {
     latest.current = points
@@ -54,8 +60,8 @@ export default function ImpactMap({ points, focus, onNavigate, reduceMotion }) {
     if (!focus || !hasCoords(focus)) return
     const center = [Number(focus.lng), Number(focus.lat)]
     m.flyTo({ center, zoom: Math.max(m.getZoom(), 7), duration: motionRef.current ? 0 : 700, essential: true })
-    showPopup(m, focus, center, popup, navigateRef.current)
-  }, [focus])
+    showPopup(m, focus, center, popup, navigateRef.current, formatMoney)
+  }, [focus, formatMoney])
 
   useEffect(() => {
     let activeTheme = theme()
@@ -154,7 +160,7 @@ export default function ImpactMap({ points, focus, onNavigate, reduceMotion }) {
       m.on('click', layer, (e) => {
         const f = e.features?.[0]
         if (!f) return
-        showPopup(m, f.properties, f.geometry.coordinates, popup, navigateRef.current)
+        showPopup(m, f.properties, f.geometry.coordinates, popup, navigateRef.current, moneyRef.current)
       })
       m.on('mouseenter', layer, () => { m.getCanvas().style.cursor = 'pointer' })
       m.on('mouseleave', layer, () => { m.getCanvas().style.cursor = '' })
@@ -239,7 +245,7 @@ function applyFocus(m, focus) {
     : ['==', ['get', 'id'], ''])
 }
 
-function showPopup(m, p, coords, popupRef, onNavigate) {
+function showPopup(m, p, coords, popupRef, onNavigate, formatMoney) {
   popupRef.current?.remove()
   const el = document.createElement('div')
   el.className = 'amanat-popup'
@@ -262,7 +268,7 @@ function showPopup(m, p, coords, popupRef, onNavigate) {
     const amount = document.createElement('p')
     amount.className = 'sub'
     amount.style.marginTop = '6px'
-    amount.textContent = `${formatAvax(Number(p.amount))} raised`
+    amount.textContent = `${formatMoney(Number(p.amount))} raised`
     el.append(amount)
   }
 

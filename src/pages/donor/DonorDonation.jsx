@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router'
 import { Printer } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getDonorDonation } from '../../services/portal.js'
-import { formatAvax, formatPkr, avaxToPkr } from '../../lib/format.js'
+import { formatPkr, avaxToPkr } from '../../lib/format.js'
 import { useCurrency } from '../../currency/currency.jsx'
 import { PageHeader, StatGrid, Panel } from '../../components/app/Portal.jsx'
 import JourneyTimeline from '../../components/ui/JourneyTimeline.jsx'
@@ -15,7 +15,7 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States
 export default function DonorDonation() {
   const { id } = useParams()
   const { data: d, loading, error, retry } = useAsync(() => getDonorDonation(id), [id])
-  const { rate, rateLabel } = useCurrency()
+  const { rate, rateLabel, formatMoney } = useCurrency()
 
   if (loading) return <LoadingState rows={5} />
   if (error) return <ErrorState onRetry={retry}>This donation could not be loaded.</ErrorState>
@@ -33,9 +33,9 @@ export default function DonorDonation() {
       <StatGrid
         cols={3}
         items={[
-          ['You gave', formatAvax(d.amount)],
-          ['Share released', formatAvax(d.releasedShare, 3)],
-          ['Share locked', formatAvax(d.lockedShare, 3)],
+          ['You gave', formatMoney(d.amount)],
+          ['Share released', formatMoney(d.releasedShare, 3)],
+          ['Share locked', formatMoney(d.lockedShare, 3)],
         ]}
       />
 
@@ -54,7 +54,7 @@ export default function DonorDonation() {
             <MarkArch className="size-8 text-amanat" accent="var(--thread)" />
           </div>
           <dl className="flex flex-col gap-3 text-sm">
-            <div><dt className="text-ink-3">Amount</dt><dd className="font-display text-xl text-ink">{formatAvax(d.amount)}</dd><dd className="text-xs text-ink-3">≈ {formatPkr(avaxToPkr(d.amount, rate))} ({rateLabel})</dd></div>
+            <div><dt className="text-ink-3">Amount</dt><dd className="font-display text-xl text-ink">{formatMoney(d.amount)}</dd><dd className="text-xs text-ink-3">≈ {formatPkr(avaxToPkr(d.amount, rate))} ({rateLabel})</dd></div>
             <div><dt className="text-ink-3">Campaign</dt><dd className="text-ink">{c.title}</dd></div>
             <div><dt className="text-ink-3">Organisation</dt><dd className="text-ink">{c.org.name}</dd></div>
             <div><dt className="text-ink-3">Date</dt><dd className="text-ink tabular-nums">{d.at}</dd></div>

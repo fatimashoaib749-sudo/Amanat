@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import useAsync from '../../lib/useAsync.js'
 import { useSession } from '../../auth/session.jsx'
 import { getOrgCampaign } from '../../services/portal.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { PageHeader, StatGrid, Panel, SimulatedAction } from '../../components/app/Portal.jsx'
 import FileFingerprint from '../../components/app/FileFingerprint.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
@@ -38,6 +38,7 @@ function EvidenceForm({ campaignId, m }) {
 }
 
 export default function OrgCampaign() {
+  const { formatMoney } = useCurrency()
   const { id } = useParams()
   const { role } = useSession()
   const { data: c, loading, error, retry } = useAsync(() => getOrgCampaign(role.orgId, id), [role.orgId, id])
@@ -55,7 +56,7 @@ export default function OrgCampaign() {
         Created {c.createdAt} · {c.donors} donors
       </PageHeader>
 
-      <StatGrid items={[['Raised', formatAvax(c.money?.raised)], ['Locked', formatAvax(c.money?.locked)], ['Released', formatAvax(c.money?.released)], ['Goal', formatAvax(c.goal)]]} />
+      <StatGrid items={[['Raised', formatMoney(c.money?.raised)], ['Locked', formatMoney(c.money?.locked)], ['Released', formatMoney(c.money?.released)], ['Goal', formatMoney(c.goal)]]} />
 
       <h2 className="mt-10 mb-4 font-display text-2xl text-ink">Milestones</h2>
       <p className="mb-6 max-w-3xl text-sm text-ink-2">Each milestone pays its destination directly after evidence is accepted.</p>
@@ -71,8 +72,8 @@ export default function OrgCampaign() {
               >
                 <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
                   <dl className="flex flex-col gap-3 text-sm">
-                    <div><dt className="text-ink-3">Amount</dt><dd className="font-display text-xl text-ink">{formatAvax(m.amount)}</dd>
-                      <dd className="text-xs text-ink-3">{m.state === 'released' ? 'Paid' : (c.money?.funding?.[i] ?? 0) >= m.amount ? 'Fully funded' : `Funded ${formatAvax(c.money?.funding?.[i])}`}</dd></div>
+                    <div><dt className="text-ink-3">Amount</dt><dd className="font-display text-xl text-ink">{formatMoney(m.amount)}</dd>
+                      <dd className="text-xs text-ink-3">{m.state === 'released' ? 'Paid' : (c.money?.funding?.[i] ?? 0) >= m.amount ? 'Fully funded' : `Funded ${formatMoney(c.money?.funding?.[i])}`}</dd></div>
                     <div><dt className="text-ink-3">Destination</dt><dd className="text-ink">{m.destination?.name} ({m.destination?.type})</dd><dd className="mt-1"><HashChip kind="address" value={m.destination?.wallet} sample /></dd></div>
                     {m.proof && <div><dt className="text-ink-3">Evidence</dt><dd className="text-ink-2">{m.proof.label} · {m.proof.submittedAt}</dd><dd className="mt-1"><HashChip label="Fingerprint" value={m.proof.hash} sample /></dd></div>}
                     {m.releaseTx && <div><dt className="text-ink-3">Released</dt><dd className="text-ink-2">{m.releasedAt}</dd><dd className="mt-1"><HashChip value={m.releaseTx} sample /></dd></div>}

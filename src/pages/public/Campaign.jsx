@@ -3,7 +3,7 @@ import { ChevronRight, MapPin, Store, Building2, School, Truck, Package } from '
 import useAsync from '../../lib/useAsync.js'
 import { getCampaign } from '../../services/index.js'
 import { DOMAINS } from '../../data/domains.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import CampaignVisual from '../../components/public/CampaignVisual.jsx'
 import DonatePanel from '../../components/public/DonatePanel.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
@@ -27,9 +27,10 @@ function Block({ title, kicker, children, id }) {
 }
 
 function Milestone({ m, funded }) {
+  const { formatMoney } = useCurrency()
   const DIcon = DEST_ICON[m.destination?.type] ?? Package
   const funding =
-    m.state === 'released' ? null : funded >= m.amount ? 'Fully funded' : funded > 0 ? `Partly funded: ${formatAvax(funded)} of ${formatAvax(m.amount)}` : 'Not funded yet'
+    m.state === 'released' ? null : funded >= m.amount ? 'Fully funded' : funded > 0 ? `Partly funded: ${formatMoney(funded)} of ${formatMoney(m.amount)}` : 'Not funded yet'
 
   return (
     <li className="relative grid gap-4 rounded-lg border border-line bg-paper-raised p-5 sm:grid-cols-[3rem_1fr]">
@@ -95,6 +96,7 @@ function Milestone({ m, funded }) {
 }
 
 export default function Campaign() {
+  const { formatMoney } = useCurrency()
   const { id } = useParams()
   const { data: c, loading, error, retry } = useAsync(() => getCampaign(id), [id])
 
@@ -195,7 +197,7 @@ export default function Campaign() {
                     <tr key={dn.tx}>
                       <td className="px-4 py-3 text-ink-2 tabular-nums">{dn.at}</td>
                       <td className="px-4 py-3"><HashChip kind="address" value={dn.donor} sample /></td>
-                      <td className="px-4 py-3 text-right font-medium text-ink tabular-nums">{formatAvax(dn.amount)}</td>
+                      <td className="px-4 py-3 text-right font-medium text-ink tabular-nums">{formatMoney(dn.amount)}</td>
                       <td className="px-4 py-3"><HashChip value={dn.tx} sample /></td>
                     </tr>
                   ))}

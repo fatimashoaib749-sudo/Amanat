@@ -4,7 +4,7 @@ import { ArrowRight, X } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getFlow } from '../../services/ledger.js'
 import { DOMAIN_LIST, DOMAINS } from '../../data/domains.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import FlowSankey from '../../components/chain/FlowSankey.jsx'
 import WeeklyChart from '../../components/chain/WeeklyChart.jsx'
 import CauseShare from '../../components/chain/CauseShare.jsx'
@@ -24,6 +24,7 @@ function Section({ kicker, title, children, intro }) {
 }
 
 function Selected({ c, onClose }) {
+  const { formatMoney } = useCurrency()
   const proofs = (c.milestones ?? []).filter((m) => m.proof).length
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-line bg-paper-raised p-5">
@@ -35,9 +36,9 @@ function Selected({ c, onClose }) {
         <button type="button" onClick={onClose} aria-label="Clear selection" className="rounded p-1 text-ink-3 hover:text-ink"><X className="size-4" /></button>
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
-        <div><dt className="text-ink-3">Raised</dt><dd className="font-medium text-ink tabular-nums">{formatAvax(c.money?.raised)}</dd></div>
-        <div><dt className="text-ink-3">Released</dt><dd className="font-medium text-ink tabular-nums">{formatAvax(c.money?.released)}</dd></div>
-        <div><dt className="text-ink-3">Locked</dt><dd className="font-medium text-ink tabular-nums">{formatAvax(c.money?.locked)}</dd></div>
+        <div><dt className="text-ink-3">Raised</dt><dd className="font-medium text-ink tabular-nums">{formatMoney(c.money?.raised)}</dd></div>
+        <div><dt className="text-ink-3">Released</dt><dd className="font-medium text-ink tabular-nums">{formatMoney(c.money?.released)}</dd></div>
+        <div><dt className="text-ink-3">Locked</dt><dd className="font-medium text-ink tabular-nums">{formatMoney(c.money?.locked)}</dd></div>
         <div><dt className="text-ink-3">Evidence</dt><dd className="font-medium text-ink">{proofs} of {(c.milestones ?? []).length} milestones</dd></div>
       </dl>
       <Link to={`/campaigns/${c.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-amanat">Open campaign <ArrowRight className="size-4" aria-hidden="true" /></Link>
@@ -46,6 +47,7 @@ function Selected({ c, onClose }) {
 }
 
 export default function Transparency() {
+  const { display, formatMoney } = useCurrency()
   const [params, setParams] = useSearchParams()
   const domain = params.get('domain') || ''
   const [selected, setSelected] = useState(null)
@@ -89,7 +91,7 @@ export default function Transparency() {
                   <li className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-thread" /> Money moving</li>
                   <li className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-seal opacity-40" /> Held by the contract</li>
                   <li className="inline-flex items-center gap-1.5"><span className="h-2.5 w-4 rounded-sm bg-thread" /> Destination paid</li>
-                  <li className="text-ink-3">Band width = amount in AVAX</li>
+                  <li className="text-ink-3">Band width = amount in {display === 'pkr' ? 'PKR' : 'AVAX'}</li>
                 </ul>
               </div>
               <div className="flex min-w-0 flex-col gap-4">
@@ -98,7 +100,7 @@ export default function Transparency() {
                 )}
                 <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-line bg-line text-sm xl:grid-cols-1">
                   {[['Raised', sum('raised')], ['Released', sum('released')], ['Still locked', sum('locked')]].map(([k, v]) => (
-                    <div key={k} className="bg-paper-raised p-4"><dt className="text-xs uppercase tracking-wider text-ink-3">{k}</dt><dd className="font-display text-xl text-ink tabular-nums">{formatAvax(v, 1)}</dd></div>
+                    <div key={k} className="bg-paper-raised p-4"><dt className="text-xs uppercase tracking-wider text-ink-3">{k}</dt><dd className="font-display text-xl text-ink tabular-nums">{formatMoney(v, 1)}</dd></div>
                   ))}
                 </dl>
               </div>
@@ -114,9 +116,9 @@ export default function Transparency() {
                     {(data?.campaigns ?? []).map((c) => (
                       <tr key={c.id}>
                         <td className="px-4 py-2.5 text-ink">{c.title}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{formatAvax(c.money?.raised)}</td>
-                        <td className="px-4 py-2.5 text-ink-2">{(c.milestones ?? []).filter((m) => m.state === 'released').map((m) => `${m.destination?.name} (${formatAvax(m.amount)})`).join(', ') || '—'}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{formatAvax(c.money?.locked)}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{formatMoney(c.money?.raised)}</td>
+                        <td className="px-4 py-2.5 text-ink-2">{(c.milestones ?? []).filter((m) => m.state === 'released').map((m) => `${m.destination?.name} (${formatMoney(m.amount)})`).join(', ') || '—'}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{formatMoney(c.money?.locked)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -142,10 +144,10 @@ export default function Transparency() {
                   {(data?.campaigns ?? []).map((c) => (
                     <tr key={c.id} className="align-top">
                       <td className="px-4 py-3"><Link to={`/campaigns/${c.id}`} className="font-medium text-ink hover:underline">{c.title}</Link></td>
-                      <td className="px-4 py-3 text-right tabular-nums">{formatAvax(c.money?.raised)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{formatAvax(c.goal)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{formatAvax(c.money?.released)}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{formatAvax(c.money?.locked)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{formatMoney(c.money?.raised)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{formatMoney(c.goal)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{formatMoney(c.money?.released)}</td>
+                      <td className="px-4 py-3 text-right tabular-nums">{formatMoney(c.money?.locked)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -165,7 +167,7 @@ export default function Transparency() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {(data?.series ?? []).map((s) => (
-                      <tr key={s.week}><td className="px-4 py-2 tabular-nums">{s.week}</td><td className="px-4 py-2 text-right tabular-nums">{s.donations}</td><td className="px-4 py-2 text-right tabular-nums">{formatAvax(s.donated)}</td><td className="px-4 py-2 text-right tabular-nums">{formatAvax(s.released)}</td></tr>
+                      <tr key={s.week}><td className="px-4 py-2 tabular-nums">{s.week}</td><td className="px-4 py-2 text-right tabular-nums">{s.donations}</td><td className="px-4 py-2 text-right tabular-nums">{formatMoney(s.donated)}</td><td className="px-4 py-2 text-right tabular-nums">{formatMoney(s.released)}</td></tr>
                     ))}
                   </tbody>
                 </table>

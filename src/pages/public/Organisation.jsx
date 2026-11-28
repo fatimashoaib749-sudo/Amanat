@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router'
 import { ChevronRight, MapPin } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getOrganisation } from '../../services/index.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import HashChip from '../../components/ui/HashChip.jsx'
 import CampaignRow from '../../components/public/CampaignRow.jsx'
@@ -10,6 +10,7 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States
 import Button from '../../components/ui/Button.jsx'
 
 export default function Organisation() {
+  const { formatMoney } = useCurrency()
   const { id } = useParams()
   const { data: o, loading, error, retry } = useAsync(() => getOrganisation(id), [id])
 
@@ -48,7 +49,7 @@ export default function Organisation() {
           {[
             ['Joined', o.joined],
             ['Documents checked', o.verifiedOn ?? 'Pending'],
-            ['Released to destinations', formatAvax(released, 1)],
+            ['Released to destinations', formatMoney(released, 1)],
             ['Milestones released', `${milestonesDone} of ${milestones.length}`],
           ].map(([k, v]) => (
             <div key={k} className="bg-paper-raised p-4">

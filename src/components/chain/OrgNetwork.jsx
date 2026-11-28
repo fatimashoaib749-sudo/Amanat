@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { motion, useReducedMotion } from 'motion/react'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 
 const W = 1200
 const H = 700
@@ -27,6 +27,7 @@ function spread(items, minGap) {
  * no campaigns because they can't raise money until verified.
  */
 export default function OrgNetwork({ orgs, campaigns }) {
+  const { formatMoney } = useCurrency()
   const navigate = useNavigate()
   const reduce = useReducedMotion()
   const [focus, setFocus] = useState(null) // org id
@@ -120,7 +121,7 @@ export default function OrgNetwork({ orgs, campaigns }) {
         {/* Campaigns */}
         {g.campNodes.map((c, i) => (
           <motion.g key={c.id} {...pop(8 + i)} style={{ transformOrigin: `${c.pos[0]}px ${c.pos[1]}px` }} opacity={active(c.orgId) ? 1 : 0.2}
-            {...nodeProps(`/campaigns/${c.id}`, `${c.title}, ${formatAvax(c.money.raised)} raised. Open campaign.`, c.orgId)}>
+            {...nodeProps(`/campaigns/${c.id}`, `${c.title}, ${formatMoney(c.money.raised)} raised. Open campaign.`, c.orgId)}>
             <circle cx={c.pos[0]} cy={c.pos[1]} r={7 + Math.sqrt(c.money.raised)} fill={c.status === 'completed' ? 'var(--paper-raised)' : `var(--viz-${c.domain})`}
               stroke={c.status === 'completed' ? `var(--viz-${c.domain})` : 'var(--paper-raised)'} strokeWidth={c.status === 'completed' ? 3 : 2} />
           </motion.g>

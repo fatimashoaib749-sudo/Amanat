@@ -3,7 +3,7 @@ import { FilePlus2, ArrowRight } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { useSession } from '../../auth/session.jsx'
 import { getOrgDashboard } from '../../services/portal.js'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { PageHeader, StatGrid, Panel } from '../../components/app/Portal.jsx'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -12,6 +12,7 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States
 import { nextStep } from './nextStep.js'
 
 export default function OrgOverview() {
+  const { formatMoney } = useCurrency()
   const { role } = useSession()
   const { data, loading, error, retry } = useAsync(() => getOrgDashboard(role.orgId), [role.orgId])
 
@@ -45,9 +46,9 @@ export default function OrgOverview() {
 
       <StatGrid
         items={[
-          ['Raised', formatAvax(sum('raised'), 1)],
-          ['Locked', formatAvax(sum('locked'), 1)],
-          ['Released', formatAvax(sum('released'), 1)],
+          ['Raised', formatMoney(sum('raised'), 1)],
+          ['Locked', formatMoney(sum('locked'), 1)],
+          ['Released', formatMoney(sum('released'), 1)],
           ['Active campaigns', campaigns.filter((c) => c?.status === 'active').length],
         ]}
       />

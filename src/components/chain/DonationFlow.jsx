@@ -1,4 +1,5 @@
-import { formatAvax, shortHash } from '../../lib/format.js'
+import { shortHash } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 import { eventLabel, formatAt } from '../../services/liveTrack.js'
 
 const COLORS = ['var(--amanat)', 'var(--seal)', 'var(--evidence)', 'var(--thread)']
@@ -32,6 +33,7 @@ function twoLines(value, limit = 29) {
 }
 
 export default function DonationFlow({ stages = [], records = [], chain, campaign }) {
+  const { formatMoney } = useCurrency()
   const money = campaign?.money
   const summary = money
     ? [
@@ -143,7 +145,7 @@ export default function DonationFlow({ stages = [], records = [], chain, campaig
           {summary.map(([label, value]) => (
             <div key={label} className="bg-paper-raised p-3">
               <dt className="text-xs text-ink-3">{label}</dt>
-              <dd className="mt-1 font-display text-lg text-ink tabular-nums">{value ? formatAvax(value) : '—'}</dd>
+              <dd className="mt-1 font-display text-lg text-ink tabular-nums">{value ? formatMoney(value) : '—'}</dd>
             </div>
           ))}
         </dl>

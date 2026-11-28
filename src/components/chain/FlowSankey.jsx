@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { sankey, sankeyLinkHorizontal } from 'd3-sankey'
 import { useReducedMotion } from 'motion/react'
-import { formatAvax } from '../../lib/format.js'
+import { useCurrency } from '../../currency/currency.jsx'
 
 const W = 1000
 const vizColor = (domain) => `var(--viz-${domain})`
@@ -13,6 +13,7 @@ const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s)
  * Spending is deliberately absent: a payment is not proof of spending.
  */
 export default function FlowSankey({ campaigns, selected, onSelect }) {
+  const { formatMoney } = useCurrency()
   const reduce = useReducedMotion()
   const wrap = useRef(null)
   const [tip, setTip] = useState(null)
@@ -81,10 +82,10 @@ export default function FlowSankey({ campaigns, selected, onSelect }) {
   }
 
   const linkText = (l) =>
-    l.kind === 'in' ? `Donated to the contract: ${formatAvax(l.value)}`
-      : l.kind === 'allocated' ? `${l.campaign.title}: ${formatAvax(l.value)} raised`
-        : l.kind === 'released' ? `Paid to ${l.target.name}: ${formatAvax(l.value)}`
-          : `${l.campaign.title}: ${formatAvax(l.value)} still locked`
+    l.kind === 'in' ? `Donated to the contract: ${formatMoney(l.value)}`
+      : l.kind === 'allocated' ? `${l.campaign.title}: ${formatMoney(l.value)} raised`
+        : l.kind === 'released' ? `Paid to ${l.target.name}: ${formatMoney(l.value)}`
+          : `${l.campaign.title}: ${formatMoney(l.value)} still locked`
 
   return (
     <div ref={wrap} className="relative overflow-x-auto" onMouseLeave={() => setTip(null)}>
@@ -134,12 +135,12 @@ export default function FlowSankey({ campaigns, selected, onSelect }) {
               className={`font-sans text-[13px] ${on ? 'fill-ink font-semibold' : n.kind === 'contract' || n.kind === 'locked' ? 'fill-ink font-semibold' : 'fill-ink-2'}`}
             >
               {isCampaign ? clip(n.name, 24) : clip(n.name, 30)}
-              {!isCampaign && <tspan className="fill-ink-3 font-normal"> {formatAvax(n.value, n.value < 10 ? 2 : 1)}</tspan>}
+              {!isCampaign && <tspan className="fill-ink-3 font-normal"> {formatMoney(n.value, n.value < 10 ? 2 : 1)}</tspan>}
             </text>
           )
           const rect = <rect x={n.x0} y={n.y0} width={n.x1 - n.x0} height={h} rx="3" fill={nodeFill(n)} />
 
-          if (!isCampaign) return <g key={n.id} onMouseMove={(e) => show(e, `${n.name}: ${formatAvax(n.value)}`)}>{rect}{label}</g>
+          if (!isCampaign) return <g key={n.id} onMouseMove={(e) => show(e, `${n.name}: ${formatMoney(n.value)}`)}>{rect}{label}</g>
 
           return (
             <g
@@ -147,11 +148,11 @@ export default function FlowSankey({ campaigns, selected, onSelect }) {
               role="button"
               tabIndex={0}
               aria-pressed={on}
-              aria-label={`${n.name}: ${formatAvax(n.value)} raised. ${on ? 'Selected.' : 'Select to highlight its flow.'}`}
+              aria-label={`${n.name}: ${formatMoney(n.value)} raised. ${on ? 'Selected.' : 'Select to highlight its flow.'}`}
               className="cursor-pointer outline-none focus-visible:[&>rect]:stroke-ink focus-visible:[&>rect]:stroke-2"
               onClick={() => onSelect(on ? null : n.campaign.id)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(on ? null : n.campaign.id) } }}
-              onMouseMove={(e) => show(e, `${n.name}: ${formatAvax(n.value)} raised. Click to highlight.`)}
+              onMouseMove={(e) => show(e, `${n.name}: ${formatMoney(n.value)} raised. Click to highlight.`)}
             >
               <rect x={n.x0 - 4} y={n.y0 - 3} width={n.x1 - n.x0 + 8} height={h + 6} fill="transparent" />
               {rect}
