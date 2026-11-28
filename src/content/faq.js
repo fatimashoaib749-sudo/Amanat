@@ -1,50 +1,34 @@
-/*
- * FAQ copy. Answers describe the AGREED/RECOMMENDED design in PROJECT_CONTEXT.md
- * and say plainly where a rule is still undecided.
- */
 export const FAQ = [
   {
-    q: 'Who actually holds my donation?',
-    a: 'A smart contract: a program on the Avalanche blockchain with its own address. Not the Amanat team’s wallet and not the charity’s. It can only move money according to its published rules.',
+    q: 'How do I give?',
+    a: 'Choose a campaign and donate from a wallet that supports Avalanche. The contract receives and locks the funds in the same step.',
   },
   {
-    q: 'Can a charity take the money as cash?',
-    a: 'No. The contract pays each milestone directly to the destination, such as a ration shop, hospital or school. The charity manages the work and uploads proof, but never holds the funds.',
+    q: 'Who holds my donation?',
+    a: 'A smart contract holds it, not Amanat or the charity. The contract releases money only under its published rules.',
   },
   {
-    q: 'What if a receipt is fake?',
-    a: 'After a charity uploads proof, there is an objection window. Donors to that campaign can vote to freeze the milestone, weighted by how much they gave. A frozen milestone is not paid. A freeze can only protect money that is still locked; it cannot reverse a payment already made.',
+    q: 'How are milestones and evidence handled?',
+    a: 'Each milestone’s amount and destination are fixed in advance. The organisation uploads a receipt or photo before that milestone is paid.',
+  },
+  {
+    q: 'What if the evidence looks wrong?',
+    a: 'Donors to that campaign can object while the window is open. Votes are weighted by how much each donor gave, and a frozen milestone is not paid.',
+  },
+  {
+    q: 'Can I follow my donation?',
+    a: 'Yes. Donations, evidence and payments are listed on the tracking page, where you can search by campaign or transaction.',
   },
   {
     q: 'Can I get a refund?',
-    a: 'Your share of money still locked in the contract can be returned by the contract if a campaign is frozen or cancelled. Money already paid to a destination cannot be pulled back automatically. The exact refund rules (timing and who can trigger them) are still being finalised.',
+    a: 'Only money still locked in the contract can be refunded. Money already paid to a destination cannot be recalled.',
   },
   {
-    q: 'If money was released, does that mean help arrived?',
-    a: 'Not on its own. Released means the destination was paid. Delivery is recorded separately, for example when a family’s code is redeemed at a shop, and an audit is a further, human step.',
+    q: 'How are organisations checked?',
+    a: 'Amanat reviews registration documents before an organisation can create a campaign. The result is shown on its profile.',
   },
   {
-    q: 'Is the information on this site real?',
-    a: 'Not yet. The smart contract has not been deployed, so every organisation, campaign, amount and transaction shown here is sample data, labelled as such.',
-  },
-  {
-    q: 'Are beneficiaries’ names or photos put on the blockchain?',
-    a: 'Never. The blockchain is public forever, so families are identified only by codes such as “Family #102”. No names, CNIC numbers or faces go on chain.',
-  },
-  {
-    q: 'How is an organisation verified?',
-    a: 'Amanat’s verifiers review its registration documents before it can create a campaign. Verification is a human check made off chain, and we label it that way.',
-  },
-  {
-    q: 'Why Avalanche?',
-    a: 'Transactions confirm in seconds and fees are very low, so more of each donation reaches people. Every transaction can be checked by anyone on the Snowtrace explorer.',
-  },
-  {
-    q: 'What do I need to donate?',
-    a: 'A crypto wallet that supports Avalanche, such as Core or MetaMask. Donating will be enabled once the contract is deployed.',
-  },
-  {
-    q: 'How does Amanat make money?',
-    a: 'This has not been decided. Options discussed include a small optional fee, impact reports for corporate sponsors, and grants.',
+    q: 'Is the data on this site live?',
+    a: 'No. The contract is not deployed and the backend is simulated, so all amounts, organisations and transactions shown here are samples, not real activity.',
   },
 ]

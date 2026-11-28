@@ -1,25 +1,25 @@
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Search, ChevronLeft, ChevronRight, Boxes } from 'lucide-react'
+import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getLedger, getNetworkStats, EVENT_TYPES } from '../../services/ledger.js'
 import { formatAvax, shortHash } from '../../lib/format.js'
 import EventBadge from '../../components/chain/EventBadge.jsx'
 import HashChip from '../../components/ui/HashChip.jsx'
 import Button from '../../components/ui/Button.jsx'
-import { SampleTag } from '../../components/ui/Sample.jsx'
 import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States.jsx'
 
 const TX = /^0x[0-9a-fA-F]{64}$/
 
 function Stats() {
-  const { data, loading } = useAsync(getNetworkStats, [])
+  const { data, loading, error, retry } = useAsync(getNetworkStats, [])
   if (loading) return <LoadingState rows={1} />
+  if (error) return <ErrorState onRetry={retry}>Network figures could not be loaded.</ErrorState>
   const items = [
-    ['Transactions', data.transactions.toLocaleString('en-PK')],
-    ['Donations', data.donations.toLocaleString('en-PK')],
-    ['Donor wallets', data.wallets.toLocaleString('en-PK')],
-    ['Releases', data.releases],
-    ['Latest block', `#${data.latestBlock.toLocaleString('en-PK')}`],
+    ['Transactions', (data?.transactions ?? 0).toLocaleString('en-PK')],
+    ['Donations', (data?.donations ?? 0).toLocaleString('en-PK')],
+    ['Donor wallets', (data?.wallets ?? 0).toLocaleString('en-PK')],
+    ['Releases', data?.releases ?? 0],
+    ['Latest block', `#${(data?.latestBlock ?? 0).toLocaleString('en-PK')}`],
   ]
   return (
     <div className="flex flex-col gap-3">
@@ -33,8 +33,8 @@ function Stats() {
       </dl>
       <div className="flex flex-wrap items-center gap-3 text-sm text-ink-2">
         <span>Contract</span>
-        <HashChip kind="address" value={data.contract.address} sample />
-        <span className="text-ink-3">{data.contract.network}</span>
+        <HashChip kind="address" value={data?.contract?.address} sample />
+        <span className="text-ink-3">{data?.contract?.network}</span>
       </div>
     </div>
   )
@@ -68,10 +68,7 @@ export default function Ledger() {
       <header className="max-w-3xl">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-thread-text">Amanat Ledger</p>
         <h1 className="mt-3 font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl">Every transaction, in the open</h1>
-        <p className="mt-4 text-lg text-ink-2">
-          Everything Amanat’s smart contract records: donations, evidence, votes and releases. Search by transaction hash, wallet, block number,
-          campaign or organisation.
-        </p>
+        <p className="mt-4 text-lg text-ink-2">Search donations, evidence, votes and releases by hash, wallet, block, campaign or organisation.</p>
       </header>
 
       <div className="mt-10"><Stats /></div>
@@ -101,8 +98,8 @@ export default function Ledger() {
           <EmptyState title="No matching transactions">Check the hash or try a campaign or organisation name.</EmptyState>
         ) : (
           <>
-            <p aria-live="polite" className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-3">
-              {data.total.toLocaleString('en-PK')} transaction{data.total === 1 ? '' : 's'} · newest first <SampleTag label="Simulated ledger" />
+            <p aria-live="polite" className="mb-3 text-sm text-ink-3">
+              {data.total.toLocaleString('en-PK')} transaction{data.total === 1 ? '' : 's'} · newest first
             </p>
             <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full min-w-[60rem] text-sm">
@@ -123,9 +120,9 @@ export default function Ledger() {
                     <tr key={e.tx} className="hover:bg-paper-sunken">
                       <td className="px-4 py-3"><Link to={`/ledger/tx/${e.tx}`} className="font-mono text-[0.8125rem] text-amanat underline-offset-2 hover:underline">{shortHash(e.tx, 8, 6)}</Link></td>
                       <td className="px-4 py-3"><EventBadge type={e.type} /></td>
-                      <td className="px-4 py-3 font-mono text-[0.8125rem] text-ink-2 tabular-nums">{e.block.toLocaleString('en-PK')}</td>
+                      <td className="px-4 py-3 font-mono text-[0.8125rem] text-ink-2 tabular-nums">{(e.block ?? 0).toLocaleString('en-PK')}</td>
                       <td className="px-4 py-3 text-ink-2 tabular-nums">{e.at}</td>
-                      <td className="max-w-[14rem] truncate px-4 py-3"><Link to={`/campaigns/${e.campaignId}`} className="text-ink hover:underline" title={e.campaign.title}>{e.campaign.title}</Link></td>
+                      <td className="max-w-[14rem] truncate px-4 py-3"><Link to={`/campaigns/${e.campaignId}`} className="text-ink hover:underline" title={e.campaign?.title}>{e.campaign?.title}</Link></td>
                       <td className="px-4 py-3 font-mono text-[0.8125rem] text-ink-3">{shortHash(e.from)} → {shortHash(e.to)}</td>
                       <td className="px-4 py-3 text-right font-medium text-ink tabular-nums">{e.value ? formatAvax(e.value) : '—'}</td>
                     </tr>
@@ -142,14 +139,9 @@ export default function Ledger() {
         )}
       </div>
 
-      <aside className="mt-12 flex gap-4 rounded-lg border border-dashed border-line-strong p-5 text-sm text-ink-2">
-        <Boxes className="mt-0.5 size-5 shrink-0 text-ink-3" aria-hidden="true" />
-        <p>
-          <strong className="text-ink">About blocks.</strong> On Avalanche, transactions are grouped into blocks, each confirmed within seconds. The block
-          numbers here are simulated to show how the ledger will read. Once the contract is deployed, every row will link to the same transaction on
-          Snowtrace, Avalanche’s public explorer, so you never have to take Amanat’s word for it.
-        </p>
-      </aside>
+      <p className="mt-8 text-sm text-ink-3">
+        Block numbers group contract events; <Link to="/faq" className="font-medium text-amanat underline underline-offset-2">see the FAQ</Link> for how sample records work.
+      </p>
     </div>
   )
 }

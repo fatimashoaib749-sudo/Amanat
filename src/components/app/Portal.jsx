@@ -1,18 +1,13 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { Info, ChevronRight } from 'lucide-react'
+import { Info } from 'lucide-react'
+import BackLink from '../ui/BackLink.jsx'
 import Button from '../ui/Button.jsx'
 
-/** Page title block used across every portal. */
 export function PageHeader({ kicker, title, children, actions, back }) {
   return (
     <header className="mb-8 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-3xl">
-        {back && (
-          <Link to={back[0]} className="mb-3 inline-flex items-center gap-1 text-sm text-ink-3 hover:text-ink">
-            <ChevronRight className="size-3.5 rotate-180" aria-hidden="true" /> {back[1]}
-          </Link>
-        )}
+        {back && <div className="mb-3"><BackLink to={back[0]}>{back[1]}</BackLink></div>}
         {kicker && <p className="font-mono text-xs uppercase tracking-[0.18em] text-thread-text">{kicker}</p>}
         <h1 className="mt-1 font-display text-3xl leading-tight font-medium tracking-tight text-ink sm:text-4xl">{title}</h1>
         {children && <p className="mt-2 text-ink-2">{children}</p>}
@@ -22,7 +17,6 @@ export function PageHeader({ kicker, title, children, actions, back }) {
   )
 }
 
-/** A row of key figures. items: [label, value, hint?] */
 export function StatGrid({ items, cols = 4 }) {
   const c = { 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2 lg:grid-cols-4' }[cols]
   return (
@@ -52,12 +46,9 @@ export function Panel({ title, children, action, className = '' }) {
   )
 }
 
-/**
- * A button for an action that will be a contract call (or admin action)
- * later. Clicking it explains what would happen instead of pretending.
- */
 export function SimulatedAction({ children, call, effect, variant = 'primary', size = 'md', disabled, disabledReason, onDone }) {
   const [shown, setShown] = useState(false)
+  const message = call && effect ? `Would call ${call} — ${effect}` : call ? `Would call ${call}.` : effect || 'No data changed.'
   return (
     <div className="flex flex-col items-start gap-2">
       <Button
@@ -72,19 +63,13 @@ export function SimulatedAction({ children, call, effect, variant = 'primary', s
       {shown && (
         <div role="status" className="flex max-w-xl gap-2.5 rounded-md border border-dashed border-line-strong bg-paper-sunken p-3 text-sm text-ink-2">
           <Info className="mt-0.5 size-4 shrink-0 text-thread-text" aria-hidden="true" />
-          <p>
-            <strong className="text-ink">Simulated.</strong>{' '}
-            {call && <>This would call <code className="font-mono text-[0.8125rem] text-ink">{call}</code>{effect ? ' ' : '. '}</>}
-            {effect}
-            {' '}Nothing was sent and no data changed.
-          </p>
+          <p><strong className="text-ink">Simulated.</strong> {message}</p>
         </div>
       )}
     </div>
   )
 }
 
-/** Simple responsive table wrapper. */
 export function Table({ caption, head, children, minWidth = '40rem' }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-line">

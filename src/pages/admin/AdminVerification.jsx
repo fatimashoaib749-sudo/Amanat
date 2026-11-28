@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { CheckCircle2, CircleDashed, Lock } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
 import { getApplications, getActivity } from '../../services/portal.js'
@@ -10,8 +11,9 @@ import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States
 
 function Application({ a }) {
   const [checked, setChecked] = useState({})
-  const missing = a.docs.filter((d) => d.state === 'missing')
-  const allReviewed = a.docs.filter((d) => d.state === 'submitted').every((d) => checked[d.name])
+  const docs = Array.isArray(a.docs) ? a.docs : []
+  const missing = docs.filter((d) => d.state === 'missing')
+  const allReviewed = docs.filter((d) => d.state === 'submitted').every((d) => checked[d.name])
 
   return (
     <Panel title={a.name} action={<StatusBadge status="org_pending" size="sm" />}>
@@ -19,7 +21,7 @@ function Application({ a }) {
         <dl className="flex flex-col gap-3 text-sm">
           <div><dt className="text-ink-3">Applied</dt><dd className="text-ink">{a.joined}</dd></div>
           <div><dt className="text-ink-3">Location</dt><dd className="text-ink">{a.city}, {a.province}</dd></div>
-          <div><dt className="text-ink-3">Causes</dt><dd className="text-ink">{a.domains.map((d) => DOMAINS[d].short).join(', ')}</dd></div>
+          <div><dt className="text-ink-3">Causes</dt><dd className="text-ink">{(a.domains ?? []).map((d) => DOMAINS[d]?.short).filter(Boolean).join(', ')}</dd></div>
           <div><dt className="mb-1 text-ink-3">Wallet</dt><dd><HashChip kind="address" value={a.wallet} sample /></dd></div>
           <div><dt className="text-ink-3">About</dt><dd className="text-ink-2">{a.about}</dd></div>
         </dl>
@@ -27,7 +29,7 @@ function Application({ a }) {
           <fieldset>
             <legend className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-ink"><Lock className="size-4 text-ink-3" aria-hidden="true" /> Documents (private, never on chain)</legend>
             <ul className="flex flex-col gap-2">
-              {a.docs.map((d) => (
+              {docs.map((d) => (
                 <li key={d.name} className="flex items-start gap-3 rounded-md border border-line bg-paper p-3 text-sm">
                   {d.state === 'missing' ? (
                     <CircleDashed className="mt-0.5 size-4 shrink-0 text-alert" aria-hidden="true" />
@@ -47,14 +49,14 @@ function Application({ a }) {
           <div className="flex flex-wrap gap-4">
             <SimulatedAction
               disabled={missing.length > 0 || !allReviewed}
-              disabledReason={missing.length ? `Cannot approve: ${missing.map((d) => d.name.toLowerCase()).join(', ')} missing.` : !allReviewed ? 'Tick each document after reviewing it.' : undefined}
+              disabledReason={missing.length ? `Missing: ${missing.map((d) => d.name.toLowerCase()).join(', ')}.` : !allReviewed ? 'Tick each document after reviewing.' : undefined}
               call="approveOrg(wallet)"
-              effect="giving this organisation a verified badge and permission to create campaigns."
+              effect="Approves the organisation and allows campaigns."
             >
               Approve
             </SimulatedAction>
-            <SimulatedAction variant="secondary" effect="This would ask the organisation for the missing documents.">Request documents</SimulatedAction>
-            <SimulatedAction variant="danger" effect="This would reject the application and tell the organisation why.">Reject</SimulatedAction>
+            <SimulatedAction variant="secondary" effect="Requests the missing documents.">Request documents</SimulatedAction>
+            <SimulatedAction variant="danger" effect="Rejects the application.">Reject</SimulatedAction>
           </div>
         </div>
       </div>
@@ -65,25 +67,28 @@ function Application({ a }) {
 export default function AdminVerification() {
   const apps = useAsync(getApplications, [])
   const act = useAsync(getActivity, [])
+  const verified = (Array.isArray(act.data) ? act.data : []).filter((e) => e.kind === 'Organisation verified')
 
   return (
     <>
-      <PageHeader kicker="Administrator" title="Verification">
-        Check each organisation’s documents before it can raise money. Verification is a human judgement and is labelled that way everywhere.
-      </PageHeader>
-      {apps.loading ? <LoadingState rows={3} /> : apps.error ? <ErrorState onRetry={apps.retry}>Applications could not be loaded.</ErrorState> : apps.data.length === 0 ? (
+      <PageHeader kicker="Administrator" title="Verification">Review documents before an organisation can raise funds.</PageHeader>
+      {apps.loading ? <LoadingState rows={3} /> : apps.error ? <ErrorState onRetry={apps.retry}>Applications could not be loaded.</ErrorState> : !Array.isArray(apps.data) || apps.data.length === 0 ? (
         <EmptyState title="No applications waiting" />
       ) : (
         <div className="flex flex-col gap-6">{apps.data.map((a) => <Application key={a.id} a={a} />)}</div>
       )}
 
-      {!act.loading && (
-        <Panel className="mt-10" title="Recently verified">
-          <ul className="flex flex-col gap-2 text-sm">
-            {act.data.filter((e) => e.kind === 'Organisation verified').map((e) => (
-              <li key={e.who} className="flex justify-between gap-4"><span className="text-ink">{e.who}</span><span className="text-ink-3 tabular-nums">{e.at}</span></li>
-            ))}
-          </ul>
+      {!act.loading && !act.error && (
+        <Panel className="mt-10" title="Recently verified" action={<Link to="/admin/activity" className="text-sm font-semibold text-amanat">All activity</Link>}>
+          {verified.length ? (
+            <ul className="flex flex-col gap-2 text-sm">
+              {verified.map((e, i) => (
+                <li key={`${e.who}:${e.at}:${i}`} className="flex justify-between gap-4"><span className="text-ink">{e.who}</span><span className="text-ink-3 tabular-nums">{e.at}</span></li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-ink-2">No recent verifications.</p>
+          )}
         </Panel>
       )}
     </>

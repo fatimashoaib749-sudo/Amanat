@@ -1,37 +1,73 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { ROLES } from './roles.js'
 
-/*
- * DEMO session. There is no wallet connection or backend yet, so a visitor
- * picks a role to explore. When the contract exists, roles will come from
- * the connected wallet (and on-chain role checks), not from this picker.
- */
-const KEY = 'amanat-demo-role'
+const DEMO_KEY = 'amanat-demo-role'
+const USER_KEY = 'amanat-account'
 const SessionContext = createContext(null)
 
-function readRole() {
+function readDemoRole() {
   try {
-    const r = sessionStorage.getItem(KEY)
-    return ROLES[r] ? r : null
+    const id = sessionStorage.getItem(DEMO_KEY)
+    return ROLES[id] ? id : null
   } catch {
     return null
   }
 }
 
+function readUser() {
+  try {
+    const raw = sessionStorage.getItem(USER_KEY)
+    const parsed = raw ? JSON.parse(raw) : null
+    return parsed && typeof parsed === 'object' ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function roleIdFor(user) {
+  const roles = Array.isArray(user?.roles) ? user.roles.map((role) => String(role).toLowerCase()) : []
+  if (roles.includes('admin')) return 'admin'
+  if (roles.includes('organisation')) return 'organisation'
+  return 'donor'
+}
+
 export function SessionProvider({ children }) {
-  const [roleId, setRoleId] = useState(readRole)
+  const [demoRoleId, setDemoRoleId] = useState(readDemoRole)
+  const [user, setUser] = useState(readUser)
 
   const signIn = useCallback((id) => {
-    try { sessionStorage.setItem(KEY, id) } catch { /* session-only demo */ }
-    setRoleId(id)
+    try {
+      sessionStorage.setItem(DEMO_KEY, id)
+      sessionStorage.removeItem(USER_KEY)
+    } catch { void 0 }
+    setUser(null)
+    setDemoRoleId(id)
+  }, [])
+
+  const signInWithUser = useCallback((nextUser) => {
+    try {
+      sessionStorage.setItem(USER_KEY, JSON.stringify(nextUser))
+      sessionStorage.removeItem(DEMO_KEY)
+    } catch { void 0 }
+    setDemoRoleId(null)
+    setUser(nextUser)
   }, [])
 
   const signOut = useCallback(() => {
-    try { sessionStorage.removeItem(KEY) } catch { /* ignore */ }
-    setRoleId(null)
+    try {
+      sessionStorage.removeItem(DEMO_KEY)
+      sessionStorage.removeItem(USER_KEY)
+    } catch { void 0 }
+    setDemoRoleId(null)
+    setUser(null)
   }, [])
 
-  const value = useMemo(() => ({ role: roleId ? ROLES[roleId] : null, signIn, signOut, demo: true }), [roleId, signIn, signOut])
+  const roleId = user ? roleIdFor(user) : demoRoleId
+  const value = useMemo(
+    () => ({ role: roleId ? ROLES[roleId] : null, user, account: Boolean(user), signIn, signInWithUser, signOut, demo: !user }),
+    [roleId, user, signIn, signInWithUser, signOut],
+  )
+
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }
 

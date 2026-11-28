@@ -1,7 +1,7 @@
 /*
  * Money arithmetic for a campaign. Funds are pooled in the contract, so a
  * milestone is "funded" when cumulative donations cover it in order.
- * Released = paid to a destination. Spending and audits are NOT derived here;
+ * Released = paid to a destination. Spending is NOT derived here;
  * they come from evidence and human review.
  */
 export function summariseCampaign(c) {

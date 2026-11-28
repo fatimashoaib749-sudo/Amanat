@@ -3,28 +3,26 @@ import { Lock } from 'lucide-react'
 import { useSession } from './session.jsx'
 import Button from '../components/ui/Button.jsx'
 
-/**
- * Route guard. Signed-out visitors go to /connect; signed-in users of a
- * different role see a refusal and nothing from the restricted portal.
- */
 export default function RequireRole({ role, children }) {
   const { role: current } = useSession()
-  const { pathname } = useLocation()
+  const { pathname, search, hash } = useLocation()
 
-  if (!current) return <Navigate to={`/connect?next=${encodeURIComponent(pathname)}`} replace />
+  if (!current) {
+    const next = `${pathname}${search}${hash}`
+    return <Navigate to={`/connect?next=${encodeURIComponent(next)}`} replace />
+  }
 
   if (current.id !== role) {
     return (
       <div className="mx-auto flex min-h-svh max-w-lg flex-col items-start justify-center gap-4 px-6">
         <Lock className="size-8 text-ink-3" aria-hidden="true" />
-        <h1 className="font-display text-3xl text-ink">This area isn’t available to your role</h1>
+        <h1 className="font-display text-3xl text-ink">This page is for a different role</h1>
         <p className="text-ink-2">
-          You’re signed in as <strong className="text-ink">{current.label}</strong>. This page belongs to a different role, so none of its
-          information is shown.
+          You are signed in as <strong className="text-ink">{current.label}</strong>. Switch accounts to open this page.
         </p>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <Button as={Link} to={current.home}>Go to your dashboard</Button>
-          <Button as={Link} to="/connect" variant="secondary">Switch role</Button>
+          <Button as={Link} to="/connect" variant="secondary">Switch account</Button>
         </div>
       </div>
     )

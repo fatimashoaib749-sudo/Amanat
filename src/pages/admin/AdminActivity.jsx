@@ -13,7 +13,7 @@ export default function AdminActivity() {
 
   return (
     <>
-      <PageHeader kicker="Administrator" title="Activity">Everything that has happened on the platform, newest first.</PageHeader>
+      <PageHeader kicker="Administrator" title="Activity">Platform events, newest first.</PageHeader>
       <div role="group" aria-label="Filter by source" className="mb-6 flex flex-wrap gap-2">
         {[['', 'All'], ...['chain', 'evidence', 'attested', 'problem', 'neutral'].map((k) => [k, SOURCES[k].label])].map(([k, l]) => (
           <button key={l} type="button" aria-pressed={src === k} onClick={() => setSrc(k)}

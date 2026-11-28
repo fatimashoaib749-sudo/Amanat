@@ -27,9 +27,9 @@ function EvidenceForm({ campaignId, m }) {
       </label>
       <SimulatedAction
         disabled={!hash || !label.trim()}
-        disabledReason={!hash ? 'Choose a file first.' : !label.trim() ? 'Add a short description.' : undefined}
+        disabledReason={!hash ? 'Choose a file to continue.' : !label.trim() ? 'Add a short description.' : undefined}
         call={`submitProof("${campaignId}", ${m.index}, ${hash ? hash.slice(0, 10) + '…' : 'hash'})`}
-        effect="and start the objection window. The file would be stored on IPFS; only its fingerprint goes on chain."
+        effect="Starts the objection window and records the file fingerprint on chain."
       >
         Submit evidence
       </SimulatedAction>
@@ -44,7 +44,9 @@ export default function OrgCampaign() {
 
   if (loading) return <LoadingState rows={5} />
   if (error) return <ErrorState onRetry={retry}>This campaign could not be loaded.</ErrorState>
-  if (!c) return <EmptyState level={1} title="Campaign not found" action={<Button as={Link} to="/org/campaigns" size="sm">Your campaigns</Button>}>It may belong to another organisation.</EmptyState>
+  if (!c?.org) return <EmptyState level={1} title="Campaign not found" action={<Button as={Link} to="/org/campaigns" size="sm">Your campaigns</Button>}>It may belong to another organisation.</EmptyState>
+
+  const milestones = Array.isArray(c.milestones) ? c.milestones : []
 
   return (
     <>
@@ -53,16 +55,14 @@ export default function OrgCampaign() {
         Created {c.createdAt} · {c.donors} donors
       </PageHeader>
 
-      <StatGrid items={[['Raised', formatAvax(c.money.raised)], ['Locked', formatAvax(c.money.locked)], ['Released', formatAvax(c.money.released)], ['Goal', formatAvax(c.goal)]]} />
+      <StatGrid items={[['Raised', formatAvax(c.money?.raised)], ['Locked', formatAvax(c.money?.locked)], ['Released', formatAvax(c.money?.released)], ['Goal', formatAvax(c.goal)]]} />
 
       <h2 className="mt-10 mb-4 font-display text-2xl text-ink">Milestones</h2>
-      <p className="mb-6 max-w-3xl text-sm text-ink-2">
-        Amounts and destination wallets were fixed when the campaign was created and cannot be changed. You never receive the funds; the contract pays
-        each destination directly.
-      </p>
+      <p className="mb-6 max-w-3xl text-sm text-ink-2">Each milestone pays its destination directly after evidence is accepted.</p>
       <ol className="flex flex-col gap-5">
-        {c.milestones.map((m, i) => {
-          const windowClosed = m.objectionEnds && new Date(m.objectionEnds.replace(' ', 'T')) <= new Date()
+        {milestones.map((m, i) => {
+          const end = m.objectionEnds ? new Date(m.objectionEnds.replace(' ', 'T')) : null
+          const windowClosed = !end || Number.isNaN(end.getTime()) || end <= new Date()
           return (
             <li key={m.index}>
               <Panel
@@ -72,8 +72,8 @@ export default function OrgCampaign() {
                 <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
                   <dl className="flex flex-col gap-3 text-sm">
                     <div><dt className="text-ink-3">Amount</dt><dd className="font-display text-xl text-ink">{formatAvax(m.amount)}</dd>
-                      <dd className="text-xs text-ink-3">{m.state === 'released' ? 'Paid' : c.money.funding[i] >= m.amount ? 'Fully funded' : `Funded ${formatAvax(c.money.funding[i])}`}</dd></div>
-                    <div><dt className="text-ink-3">Destination</dt><dd className="text-ink">{m.destination.name} ({m.destination.type})</dd><dd className="mt-1"><HashChip kind="address" value={m.destination.wallet} sample /></dd></div>
+                      <dd className="text-xs text-ink-3">{m.state === 'released' ? 'Paid' : (c.money?.funding?.[i] ?? 0) >= m.amount ? 'Fully funded' : `Funded ${formatAvax(c.money?.funding?.[i])}`}</dd></div>
+                    <div><dt className="text-ink-3">Destination</dt><dd className="text-ink">{m.destination?.name} ({m.destination?.type})</dd><dd className="mt-1"><HashChip kind="address" value={m.destination?.wallet} sample /></dd></div>
                     {m.proof && <div><dt className="text-ink-3">Evidence</dt><dd className="text-ink-2">{m.proof.label} · {m.proof.submittedAt}</dd><dd className="mt-1"><HashChip label="Fingerprint" value={m.proof.hash} sample /></dd></div>}
                     {m.releaseTx && <div><dt className="text-ink-3">Released</dt><dd className="text-ink-2">{m.releasedAt}</dd><dd className="mt-1"><HashChip value={m.releaseTx} sample /></dd></div>}
                   </dl>
@@ -89,14 +89,14 @@ export default function OrgCampaign() {
                     {m.state === 'objection_open' && (
                       <SimulatedAction
                         disabled={!windowClosed}
-                        disabledReason={!windowClosed ? `Available after the objection window closes on ${m.objectionEnds}.` : undefined}
+                        disabledReason={!windowClosed ? `Available after ${m.objectionEnds}.` : undefined}
                         call={`releaseMilestone("${c.id}", ${m.index})`}
-                        effect={`and, if freeze votes are below the threshold, pay ${formatAvax(m.amount)} directly to ${m.destination.name}.`}
+                        effect="Pays the milestone directly when freeze votes stay below the threshold."
                       >
                         Request release
                       </SimulatedAction>
                     )}
-                    {m.state === 'released' && <p className="text-sm text-ink-2">Paid directly to {m.destination.name}. Nothing more to do for this milestone.</p>}
+                    {m.state === 'released' && <p className="text-sm text-ink-2">Paid directly to {m.destination?.name}.</p>}
                   </div>
                 </div>
               </Panel>
@@ -120,8 +120,8 @@ function UpdateForm() {
         <label htmlFor={id} className="text-sm font-medium text-ink">Update for donors</label>
         <textarea id={id} rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. 200 packs handed over at Camp 2 today."
           className="rounded-[var(--radius-seal)] border border-line-strong bg-paper p-3 text-ink" />
-        <p className="text-xs text-ink-3">Updates are shown as posted by your organisation, not as verified facts. Don’t include beneficiaries’ names.</p>
-        <SimulatedAction disabled={!text.trim()} effect="This would publish your update on the campaign page.">Post update</SimulatedAction>
+        <p className="text-xs text-ink-3">Don’t include beneficiaries’ names.</p>
+        <SimulatedAction disabled={!text.trim()} effect="Publishes your update on the campaign page.">Post update</SimulatedAction>
       </div>
     </section>
   )
