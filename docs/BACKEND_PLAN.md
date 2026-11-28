@@ -110,7 +110,7 @@ The owner's master prompt (28 November 2026) lists ten phases. How they map onto
 | 5. Fund tracking and refunds | (6) | Fund status history, refund records | Not started |
 | 6. Suppliers and evidence | (7) | Supplier records, advance payments (F8), evidence uploads | Not started |
 | 7. Audit and transparency | (8) | Audit trail, auditor workspace, reports | Not started |
-| 8. Frontend integration | (10) | The frontend switched to the API behind `VITE_DATA_SOURCE`; design unchanged | Not started |
+| 8. Frontend integration | (10) | The frontend switched to the demo API behind `VITE_DATA_SOURCE`; design unchanged | **Done for the hackathon demo API** (campaigns, donations, ledger, portals, tracker); Phase 2 API integration still pending. MetaMask Fuji connection added for wallet identity. |
 | 9. Hardening and deployment | (10) | Rate limits, upload checks, deployment, docs | Not started |
 
 ## Phase 1 report (28 November 2026)

@@ -6,7 +6,7 @@ Everything you need to call the hackathon demo backend from the React app. For h
 
 | Layer | Technology | Where |
 |---|---|---|
-| Language | **JavaScript (ES modules)**, no TypeScript, Node.js 22+ | everywhere |
+| Language | **JavaScript (ES modules)**, no TypeScript; use **Node 24** for server scripts | everywhere |
 | Web framework | **Fastify 5**, a REST/JSON API | `server/src/mvp/` |
 | Validation | **Zod 4**: every request body and query is checked | `server/src/mvp/routes.js` |
 | Smart contract | **Solidity 0.8.28**, OpenZeppelin 5, built and tested with **Hardhat 3** | `contracts/contracts/Amanat.sol` |
@@ -18,7 +18,7 @@ Everything you need to call the hackathon demo backend from the React app. For h
 **How a request flows:**
 
 ```
-React app ──HTTP JSON──▶ Fastify API (port 8787) ──viem──▶ Amanat contract on the local chain
+React app ──HTTP JSON──▶ Fastify API (port 8788) ──viem──▶ Amanat contract on the local chain
                                     │                                    │
                                     └── MySQL: titles, descriptions,  ◀── events
                                         and a copy of every event
@@ -29,28 +29,31 @@ React app ──HTTP JSON──▶ Fastify API (port 8787) ──viem──▶ A
 ## 2. Running it
 
 ```powershell
+nvm use 24.16.0
+$env:PORT=8788
 npm run demo -w @amanat/server
 ```
 
-This starts the chain and the API on `http://127.0.0.1:8787`, deploys the contract and creates two demo campaigns. Restarting gives a fresh chain and fresh data.
+This starts the chain and the API on `http://127.0.0.1:8788`, deploys the contract and creates two demo campaigns. Port `8787` is used by the separate Phase 2 API. Restarting gives a fresh chain and fresh data.
 
 ```powershell
 npm run dev
 ```
 
-The frontend, on `http://localhost:5173`.
+The frontend, on `http://localhost:5173` or `http://127.0.0.1:5173`.
 
 **Frontend settings** (`.env.local` in the project root):
 
-```
+```text
 VITE_DATA_SOURCE=demo                 # sample = built-in sample data (default); demo = this API
-VITE_API_URL=http://127.0.0.1:8787
+VITE_API_URL=http://127.0.0.1:8788
+VITE_AUTH_ENABLED=false
 ```
 
 ## 3. Rules every call follows
 
-- **Base URL:** `http://127.0.0.1:8787/api/v1`. Health check: `GET http://127.0.0.1:8787/health`.
-- **CORS:** allowed from `http://localhost:5173` (set by `CORS_ORIGIN` in `server/.env`). **No cookies:** use `credentials: 'omit'`, as `src/services/demoApi.js` does.
+- **Base URL:** `http://127.0.0.1:8788/api/v1`. Health check: `GET http://127.0.0.1:8788/health`.
+- **CORS:** allowed from `http://localhost:5173` and `http://127.0.0.1:5173` (override with `CORS_ORIGIN`). **No cookies:** use `credentials: 'omit'`, as `src/services/demoApi.js` does.
 - **"Signing in" in the demo:** writes need the header **`X-Demo-Account: <id>`** naming the account that acts. The server checks that account's role, and the contract enforces every rule again. Reads need no header.
 
   | id | role |
@@ -181,13 +184,14 @@ Donations are pooled, so a donor's share moves with the campaign in proportion.
   - organisation `approved` → **verified**
   - `pending` → **pending**
 - **Money stages:** show **donated**, **locked** and **released** separately, as the design system requires. The API never merges them.
-- **Already connected:** `src/services/demoApi.js` reads the demo API for the transaction, ledger, donation tracker and map pages when `VITE_DATA_SOURCE=demo`.
+- **Already connected:** `src/services/demoApi.js` and `src/services/live/` read campaigns, organisations, transaction, ledger, donation tracker, portals and map data when `VITE_DATA_SOURCE=demo`. `donateToCampaign()` in `src/services/live/index.js` posts donations to the local contract.
 - **Not in the demo server:** `authApi` in `src/lib/apiClient.js` calls `/auth/session`, `/auth/login`, `/auth/register` and `/auth/logout`. These belong to the **paused Phase 2 server** (PostgreSQL accounts) and return **404** from the demo server. In the demo, the user's identity is the `X-Demo-Account` header. Keep `VITE_AUTH_ENABLED=false`, or show the demo account picker.
-- **Not in the demo backend yet:** auditor workflows, organisation application documents, notifications, supplier advances and delivery codes, and real wallet sign-in. Keep those screens on sample data.
+- **Not in the demo backend yet:** auditor workflows, organisation application documents, notifications, supplier advances and delivery codes, and wallet-based API sign-in. Keep those screens on sample data.
+- **MetaMask:** `/connect` can connect MetaMask to Avalanche Fuji testnet and show the address, but the demo API still identifies writes with `X-Demo-Account`. No transaction is signed by the browser wallet yet.
 
 ## 7. Gotchas
 
 - **The data resets** each time `npm run demo` restarts, because the chain is in memory.
 - **Objection windows are real time.** New campaigns use 2 minutes. Use `POST /demo/advance-time` to skip ahead during a demo; never show that button outside demo mode.
-- **Port 8787 runs one copy only.** "address already in use" means the API is already running.
+- **Only one demo API can use the configured port.** `EADDRINUSE` means it is already running; check `GET http://127.0.0.1:8788/health` before starting another copy.
 - **Showing contract refusals:** for `422` responses, display `error.message` (plain language). Use `error.code` for any special handling, for example disabling the "Object" button after `AlreadyVoted`.

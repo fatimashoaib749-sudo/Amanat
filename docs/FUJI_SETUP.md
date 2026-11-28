@@ -20,13 +20,19 @@ The Phase 1 demo needs five accounts. You can make them all inside one wallet wi
 
 ## 3. Switch to Fuji
 
+The Amanat app can do this for you. On `/connect`, choose **Connect MetaMask**: the app requests account access, checks the current chain, and calls `wallet_switchEthereumChain`. If MetaMask does not know Fuji, it calls `wallet_addEthereumChain` with the exact values from `shared/index.js`.
+
+To add it manually:
+
 - **Core:** Settings → Advanced → turn on **Testnet mode**.
 - **MetaMask:** add a network with these details:
-  - Network name: Avalanche Fuji
+  - Network name: Avalanche Fuji testnet
   - RPC URL: `https://api.avax-test.network/ext/bc/C/rpc`
-  - Chain ID: `43113`
+  - Chain ID: `43113` (`0xa869`)
   - Currency: AVAX
   - Explorer: `https://testnet.snowtrace.io`
+
+The connected address is shown on `/connect` and in the portal footer. It uses the wallet only as donor identity: the app never asks for a private key and does not sign or send a transaction yet.
 
 ## 4. Get test AVAX
 

@@ -2,24 +2,31 @@
 
 A charity hub for Pakistan where donations are held by a smart contract, paid step by step directly to the shops, hospitals and schools doing the work, and shown to everyone along the way. Built for BASECAMP 2026 on Avalanche.
 
-> **Status: frontend complete on sample data; backend in progress** (Phases 0–1 done: setup and the smart contract, tested locally; see [docs/BACKEND_PLAN.md](docs/BACKEND_PLAN.md)). The smart contract, API and file storage are not working yet. Every organisation, campaign, transaction and amount in the app is simulated and labelled as such. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the full requirements, architecture and open decisions.
+> **Status: working demo.** The frontend shows labelled sample data by default, and can switch to the local demo API with `VITE_DATA_SOURCE=demo`. That API runs the real Amanat contract on a local simulated chain; it is not deployed to Fuji and uses no real money. MetaMask can be connected to Avalanche Fuji testnet for donor identity, but it does not sign contract transactions yet. See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for requirements and [docs/HACKATHON_DEMO.md](docs/HACKATHON_DEMO.md) for the local demo backend.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production build in dist/
+npm run dev          # frontend on http://localhost:5173
+npm run build        # production build in dist/
 npm run lint
-npm test             # contract and server tests
-npm run server:dev   # API on http://localhost:8787 (GET /health)
+npm run test:web     # frontend tests
 ```
 
-Requires Node 22+. Copy `.env.example` and `server/.env.example` only when you need to change a setting; never commit a filled-in `.env`.
+Use **Node 24** for server scripts. From the repo root:
+
+```powershell
+nvm use 24.16.0
+$env:PORT=8788
+npm run demo -w @amanat/server   # demo API on http://127.0.0.1:8788
+```
+
+The separate Phase 2 API can be started with `npm run server:dev` on port `8787`. Copy `.env.example` and `server/.env.example` only when you need to change a setting; never commit a filled-in `.env` containing real secrets.
 
 ## Hackathon demo backend
 
-See [docs/HACKATHON_DEMO.md](docs/HACKATHON_DEMO.md). `npm run demo -w @amanat/server` runs the real Amanat contract on a **local simulated chain** with demo accounts; no Avalanche, no real money.
+See [docs/HACKATHON_DEMO.md](docs/HACKATHON_DEMO.md) and [docs/BACKEND_FOR_FRONTEND.md](docs/BACKEND_FOR_FRONTEND.md). The demo API runs the real Amanat contract on a **local simulated chain** with demo accounts; no Avalanche, no real money. The frontend uses it when `.env.local` contains `VITE_DATA_SOURCE=demo` and `VITE_API_URL=http://127.0.0.1:8788`.
 
 ## Repository layout
 
@@ -40,14 +47,14 @@ This repository uses npm workspaces. The frontend lives at the root, and the bac
 | Public site | `/` home · `/campaigns` · `/campaigns/:id` · `/organisations` (directory + network graph) · `/organisations/:id` · `/how-it-works` (lifecycle, objections, refunds, proposed supplier payments) · `/faq` |
 | Blockchain experience | `/transparency` (Transparency in Motion) · `/ledger` · `/ledger/tx/:hash` · `/track` (public donation tracker) |
 | Records | `/map` (impact map) · `/library` (reports, evidence, audits, CSV exports) |
-| Sign-in | `/connect` (wallet connection disabled until the contract is deployed; explore with a demo role) |
+| Sign-in | `/connect` (connect MetaMask to Avalanche Fuji testnet, or explore with a demo role) |
 | Donor portal | `/donor` · `/donor/donations[/:id]` · `/donor/objections` · `/donor/refunds` |
 | Organisation portal | `/org` · `/org/campaigns[/:id]` · `/org/campaigns/new` · `/org/profile` |
 | Admin portal | `/admin` · `/admin/verification` · `/admin/campaigns` · `/admin/frozen` · `/admin/roles` · `/admin/activity` |
 | Auditor portal | `/auditor` · `/auditor/reviews[/:id]` · `/auditor/findings` |
 | Design system | `/design` |
 
-Portals are guarded by role: signed-out visitors are sent to `/connect`, and other roles see a refusal with no restricted data.
+Portals are guarded by role: signed-out visitors are sent to `/connect`, and other roles see a refusal with no restricted data. Connecting MetaMask on `/connect` signs the donor in and adds/switches to Avalanche Fuji testnet; the connected address also appears in the portal footer. This is wallet identity only — no transaction is signed yet.
 
 ## Principles the interface keeps
 
@@ -70,6 +77,8 @@ src/
     chain/         Sankey flow, weekly chart, cause share, org network, event badge
     app/           portal page parts, simulated actions, file fingerprinting
     map/           MapLibre impact map
+    wallet/        MetaMask connect button
+  wallet/          MetaMask provider, Fuji chain switching, account state
   config/map.js    map tile provider (OpenFreeMap; swap here)
   content/         FAQ copy
   data/domains.js  causes, icons, Urdu names
@@ -80,17 +89,18 @@ src/
   index.css        design tokens, light/dark themes
 ```
 
-## Connecting the real contract later
+## Data sources
 
-Pages never import sample data directly; they call `src/services/`:
+Pages never import sample data directly; they call `src/services/`. `src/services/index.js`, `ledger.js` and `portal.js` are facades that keep the same return shapes in both modes:
 
-- `index.js` — campaigns, organisations, platform totals
-- `ledger.js` — contract events, transactions, tracker, flow data
-- `portal.js` — donor, organisation, admin and auditor views
-- `library.js` — records and CSV exports
-- `mock/` — the sample adapter: `data.js` (organisations, campaigns), `ledger.js` (a deterministic simulated event log whose donations add up exactly to each campaign's raised amount), `portal.js`
+- `mock/` — default sample adapter: `data.js` (organisations, campaigns), `ledger.js` (a deterministic simulated event log) and `portal.js`
+- `demoApi.js` — typed client for the local demo API at `VITE_API_URL`
+- `live/` — demo API adapters for campaigns, ledger, tracker and portals; `donateToCampaign()` posts real donations to the local contract
+- `library.js` — reports and CSV exports
 
-To go live, replace the `mock/` reads with ethers.js calls to the deployed contract (events: `CampaignCreated`, `Donated`, `ProofSubmitted`, `VoteCast`, `MilestoneReleased`, `CodeRedeemed`, `Refunded`) and keep the same return shapes. `HashChip` links to Snowtrace automatically once values are no longer marked `sample`.
+Set `VITE_DATA_SOURCE=demo` in `.env.local` to use the demo API; leave it unset or `sample` for built-in sample data. Never present local-chain records as Fuji activity: demo records stay labelled as simulated. `HashChip` links to Snowtrace only for values that are not marked `sample`.
+
+The MetaMask integration is separate from these data adapters. `src/wallet/metamask.js` uses the network facts in `shared/index.js` to request an account and add/switch to Fuji; `WalletProvider` shares that address with the UI. It does not sign or send transactions yet.
 
 ## Design
 
