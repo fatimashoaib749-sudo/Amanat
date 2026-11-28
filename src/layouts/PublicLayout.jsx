@@ -5,17 +5,17 @@ import { Wordmark, MarkArch } from '../components/brand/Logo.jsx'
 import PatternRule from '../components/brand/PatternRule.jsx'
 import ThemeToggle from '../components/ui/ThemeToggle.jsx'
 import Button from '../components/ui/Button.jsx'
+import BackLink from '../components/ui/BackLink.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
 import { LoadingState } from '../components/ui/States.jsx'
 import { useSession } from '../auth/session.jsx'
 
 const NAV = [
   ['/campaigns', 'Campaigns'],
-  ['/organisations', 'Organisations'],
-  ['/transparency', 'Transparency'],
-  ['/ledger', 'Ledger'],
-  ['/track', 'Track'],
   ['/how-it-works', 'How it works'],
+  ['/track', 'Track a donation'],
+  ['/organisations', 'Organisations'],
+  ['/documentation', 'Documentation'],
 ]
 
 function navClass({ isActive }) {
@@ -27,12 +27,15 @@ function navClass({ isActive }) {
 export default function PublicLayout() {
   const [open, setOpen] = useState(false)
   const menuButton = useRef(null)
+  const { pathname, search, hash } = useLocation()
+  const { role } = useSession()
+  const [menuPath, setMenuPath] = useState(pathname)
+  const locationKey = `${pathname}${search}${hash}`
 
-  // Escape closes the mobile menu and returns focus to its button.
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
         setOpen(false)
         menuButton.current?.focus()
       }
@@ -40,11 +43,7 @@ export default function PublicLayout() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
-  const { pathname } = useLocation()
-  const { role } = useSession()
-  const [menuPath, setMenuPath] = useState(pathname)
 
-  // Close the mobile menu when the route changes (adjusting state during render, not in an effect).
   if (menuPath !== pathname) {
     setMenuPath(pathname)
     setOpen(false)
@@ -57,7 +56,8 @@ export default function PublicLayout() {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6">
+          <BackLink to="/"><span className="sr-only sm:not-sr-only">Back</span></BackLink>
           <Link to="/" className="shrink-0 text-amanat" aria-label="Amanat home">
             <Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" />
           </Link>
@@ -81,7 +81,7 @@ export default function PublicLayout() {
               ref={menuButton}
               aria-controls="mobile-nav"
               aria-label={open ? 'Close menu' : 'Open menu'}
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => setOpen((value) => !value)}
             >
               {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
             </button>
@@ -111,7 +111,7 @@ export default function PublicLayout() {
       <ScrollRestoration />
       <SampleBanner />
 
-      <main id="main" className="flex-1">
+      <main id="main" className="flex-1" key={locationKey}>
         <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16 sm:px-6"><LoadingState rows={4} /></div>}>
           <Outlet />
         </Suspense>
@@ -119,30 +119,33 @@ export default function PublicLayout() {
 
       <footer className="mt-24 bg-paper-sunken">
         <PatternRule />
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="flex flex-col gap-4">
             <span className="text-amanat"><Wordmark Mark={MarkArch} size="md" accent="var(--thread)" /></span>
             <p className="max-w-sm text-sm text-ink-2">
-              A charity hub for Pakistan. Donations are held by a smart contract and paid step by step, directly to the people doing the work.
+              A charity hub for Pakistan. Donations are held by a smart contract and paid step by step to the people doing the work.
             </p>
-            <p className="text-xs text-ink-3">Planned network: Avalanche Fuji testnet. The contract is not deployed yet.</p>
           </div>
-          <nav aria-label="Footer: give" className="flex flex-col gap-2 text-sm">
-            <h2 className="mb-1 font-semibold text-ink">Give</h2>
-            <Link to="/campaigns" className="text-ink-2 hover:text-ink">All campaigns</Link>
+          <nav aria-label="Footer: explore" className="flex flex-col gap-2 text-sm">
+            <h2 className="mb-1 font-semibold text-ink">Explore</h2>
+            <Link to="/campaigns" className="text-ink-2 hover:text-ink">Campaigns</Link>
             <Link to="/organisations" className="text-ink-2 hover:text-ink">Organisations</Link>
-            <Link to="/track" className="text-ink-2 hover:text-ink">Track a donation</Link>
             <Link to="/map" className="text-ink-2 hover:text-ink">Impact map</Link>
           </nav>
           <nav aria-label="Footer: trust" className="flex flex-col gap-2 text-sm">
             <h2 className="mb-1 font-semibold text-ink">Trust</h2>
-            <Link to="/transparency" className="text-ink-2 hover:text-ink">Transparency in Motion</Link>
+            <Link to="/track" className="text-ink-2 hover:text-ink">Track a donation</Link>
+            <Link to="/transparency" className="text-ink-2 hover:text-ink">Transparency</Link>
             <Link to="/ledger" className="text-ink-2 hover:text-ink">Ledger</Link>
-            <Link to="/library" className="text-ink-2 hover:text-ink">Reports &amp; audits</Link>
+            <Link to="/library" className="text-ink-2 hover:text-ink">Record library</Link>
+          </nav>
+          <nav aria-label="Footer: help" className="flex flex-col gap-2 text-sm">
+            <h2 className="mb-1 font-semibold text-ink">Help</h2>
             <Link to="/how-it-works" className="text-ink-2 hover:text-ink">How it works</Link>
-            <Link to="/how-it-works#refunds" className="text-ink-2 hover:text-ink">Refunds</Link>
+            <Link to="/documentation" className="text-ink-2 hover:text-ink">Documentation</Link>
+            <Link to="/documentation#refunds" className="text-ink-2 hover:text-ink">Refund policy</Link>
             <Link to="/faq" className="text-ink-2 hover:text-ink">FAQ</Link>
-            <Link to="/design" className="text-ink-2 hover:text-ink">Design system</Link>
+            <Link to={role ? role.home : '/connect'} className="text-ink-2 hover:text-ink">{role ? 'Dashboard' : 'Sign in'}</Link>
           </nav>
         </div>
       </footer>

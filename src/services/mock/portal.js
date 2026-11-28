@@ -1,6 +1,6 @@
 /*
- * SAMPLE portal data: the demo donor's donations, organisation applications
- * and the audit queue. Fictional, like everything in ./data.js.
+ * SAMPLE portal data: the demo donor's donations and organisation applications.
+ * Fictional, like everything in ./data.js.
  */
 import { fakeTx } from './data.js'
 
@@ -26,10 +26,4 @@ export const APPLICATION_DOCS = {
     { name: 'Wallet ownership declaration', state: 'submitted' },
     { name: 'Office address proof', state: 'missing' },
   ],
-}
-
-/** Audit assignments for completed campaigns. */
-export const AUDITS = {
-  'swat-winter-shelter': { assignedTo: 'demo-auditor', assignedOn: '2026-11-21' },
-  'thar-textbooks': { assignedTo: 'Sample Audit Partners (fictional)', assignedOn: '2026-11-02', findings: [] },
 }

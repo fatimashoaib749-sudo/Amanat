@@ -17,38 +17,37 @@ export default function DonorDonation() {
 
   if (loading) return <LoadingState rows={5} />
   if (error) return <ErrorState onRetry={retry}>This donation could not be loaded.</ErrorState>
-  if (!d) return <EmptyState level={1} title="Donation not found" action={<Button as={Link} to="/donor/donations" size="sm">My donations</Button>} />
+  if (!d?.campaign?.org) return <EmptyState level={1} title="Donation not found" action={<Button as={Link} to="/donor/donations" size="sm">My donations</Button>} />
 
   const c = d.campaign
+  const steps = Array.isArray(d.journey) ? d.journey : []
+
   return (
     <>
       <PageHeader back={['/donor/donations', 'My donations']} kicker={`Donation ${d.id}`} title={c.title}>
-        Given on {d.at} to {c.org.name}. <Link to={`/campaigns/${c.id}`} className="font-medium text-amanat underline underline-offset-2">Campaign page</Link>
+        Given on {d.at} · {c.org.name} · <Link to={`/campaigns/${c.id}`} className="font-medium text-amanat underline underline-offset-2">Campaign page</Link>
       </PageHeader>
 
       <StatGrid
         cols={3}
         items={[
           ['You gave', formatAvax(d.amount)],
-          ['Your share released', formatAvax(d.releasedShare, 3), 'Paid to destinations'],
-          ['Your share locked', formatAvax(d.lockedShare, 3), 'Still in the contract'],
+          ['Share released', formatAvax(d.releasedShare, 3)],
+          ['Share locked', formatAvax(d.lockedShare, 3)],
         ]}
       />
 
       <div className="mt-8 grid gap-8 xl:grid-cols-[1fr_20rem]">
         <Panel title="Journey of this donation">
-          <p className="mb-6 text-sm text-ink-2">
-            Donations to a campaign are pooled. Your {formatAvax(d.amount)} is {(d.share * 100).toFixed(1)}% of everything given, so it moves with the
-            campaign’s milestones in that proportion.
-          </p>
-          <JourneyTimeline steps={d.journey} />
+          <p className="mb-6 text-sm text-ink-2">Your share moves with the campaign’s milestones.</p>
+          <JourneyTimeline steps={steps} />
         </Panel>
 
         <section aria-labelledby="receipt-h" className="flex flex-col gap-4 self-start rounded-lg border border-line bg-paper-raised p-5 print:border-0">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 id="receipt-h" className="font-semibold text-ink">Donation receipt</h2>
-              <p className="text-xs text-ink-3">A record of your transaction, not a tax receipt.</p>
+              <p className="text-xs text-ink-3">A transaction record, not a tax receipt.</p>
             </div>
             <MarkArch className="size-8 text-amanat" accent="var(--thread)" />
           </div>
@@ -58,7 +57,7 @@ export default function DonorDonation() {
             <div><dt className="text-ink-3">Organisation</dt><dd className="text-ink">{c.org.name}</dd></div>
             <div><dt className="text-ink-3">Date</dt><dd className="text-ink tabular-nums">{d.at}</dd></div>
             <div><dt className="mb-1 text-ink-3">Transaction</dt><dd><HashChip value={d.tx} sample /></dd></div>
-            <div><dt className="mb-1 text-ink-3">Received by</dt><dd className="text-ink-2">The Amanat smart contract (not a person’s wallet)</dd></div>
+            <div><dt className="mb-1 text-ink-3">Received by</dt><dd className="text-ink-2">The Amanat contract</dd></div>
           </dl>
           <div className="flex items-center justify-between gap-2 border-t border-line pt-4 print:hidden">
             <SampleTag />

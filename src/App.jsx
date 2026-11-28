@@ -5,7 +5,6 @@ import PortalLayout from './layouts/PortalLayout.jsx'
 import { SessionProvider } from './auth/session.jsx'
 import RequireRole from './auth/RequireRole.jsx'
 
-// Each page loads only when visited, keeping the first download small.
 const page = (load) => lazy(load)
 
 const Home = page(() => import('./pages/public/Home.jsx'))
@@ -14,6 +13,7 @@ const Campaign = page(() => import('./pages/public/Campaign.jsx'))
 const Organisations = page(() => import('./pages/public/Organisations.jsx'))
 const Organisation = page(() => import('./pages/public/Organisation.jsx'))
 const HowItWorks = page(() => import('./pages/public/HowItWorks.jsx'))
+const Documentation = page(() => import('./pages/public/Documentation.jsx'))
 const Faq = page(() => import('./pages/public/Faq.jsx'))
 const Ledger = page(() => import('./pages/public/Ledger.jsx'))
 const Transaction = page(() => import('./pages/public/Transaction.jsx'))
@@ -21,7 +21,6 @@ const Track = page(() => import('./pages/public/Track.jsx'))
 const Transparency = page(() => import('./pages/public/Transparency.jsx'))
 const MapPage = page(() => import('./pages/public/MapPage.jsx'))
 const Library = page(() => import('./pages/public/Library.jsx'))
-const DesignSystem = page(() => import('./pages/DesignSystem.jsx'))
 const Connect = page(() => import('./pages/Connect.jsx'))
 
 const DonorOverview = page(() => import('./pages/donor/DonorOverview.jsx'))
@@ -43,11 +42,6 @@ const AdminFrozen = page(() => import('./pages/admin/AdminFrozen.jsx'))
 const AdminRoles = page(() => import('./pages/admin/AdminRoles.jsx'))
 const AdminActivity = page(() => import('./pages/admin/AdminActivity.jsx'))
 
-const AuditorOverview = page(() => import('./pages/auditor/AuditorOverview.jsx'))
-const AuditorReviews = page(() => import('./pages/auditor/AuditorReviews.jsx'))
-const AuditorReview = page(() => import('./pages/auditor/AuditorReview.jsx'))
-const AuditorFindings = page(() => import('./pages/auditor/AuditorFindings.jsx'))
-
 function NotFound() {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-start gap-4 px-6 py-24">
@@ -58,11 +52,10 @@ function NotFound() {
   )
 }
 
-/** A portal: guarded by role, rendered inside the shared portal shell. */
 const portal = (role, path, children) => ({
   path,
   element: <RequireRole role={role}><PortalLayout /></RequireRole>,
-  children,
+  children: [...children, { path: '*', element: <NotFound /> }],
 })
 
 const router = createBrowserRouter([
@@ -75,6 +68,7 @@ const router = createBrowserRouter([
       { path: 'organisations', element: <Organisations /> },
       { path: 'organisations/:id', element: <Organisation /> },
       { path: 'how-it-works', element: <HowItWorks /> },
+      { path: 'documentation', element: <Documentation /> },
       { path: 'faq', element: <Faq /> },
       { path: 'transparency', element: <Transparency /> },
       { path: 'ledger', element: <Ledger /> },
@@ -86,7 +80,6 @@ const router = createBrowserRouter([
     ],
   },
   { path: '/connect', element: <Connect /> },
-  { path: '/design', element: <DesignSystem /> },
   portal('donor', '/donor', [
     { index: true, element: <DonorOverview /> },
     { path: 'donations', element: <DonorDonations /> },
@@ -108,12 +101,6 @@ const router = createBrowserRouter([
     { path: 'frozen', element: <AdminFrozen /> },
     { path: 'roles', element: <AdminRoles /> },
     { path: 'activity', element: <AdminActivity /> },
-  ]),
-  portal('auditor', '/auditor', [
-    { index: true, element: <AuditorOverview /> },
-    { path: 'reviews', element: <AuditorReviews /> },
-    { path: 'reviews/:id', element: <AuditorReview /> },
-    { path: 'findings', element: <AuditorFindings /> },
   ]),
 ])
 

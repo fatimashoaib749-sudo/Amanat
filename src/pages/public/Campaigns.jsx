@@ -45,7 +45,7 @@ export default function Campaigns() {
   const { data, loading, error, retry } = useAsync(() => getCampaigns({ domain: domain || undefined, status: status || undefined }), [domain, status])
   const needle = q.trim().toLowerCase()
   const list = (data ?? []).filter(
-    (c) => !needle || [c.title, c.org.name, c.place.district, c.place.province].some((s) => s.toLowerCase().includes(needle)),
+    (c) => !needle || [c.title, c.org?.name, c.place?.district, c.place?.province].some((s) => s?.toLowerCase().includes(needle)),
   )
 
   return (
@@ -53,7 +53,7 @@ export default function Campaigns() {
       <header className="max-w-3xl">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-thread-text">Campaigns</p>
         <h1 className="mt-3 font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl">Give to work you can follow</h1>
-        <p className="mt-4 text-lg text-ink-2">Every campaign is run by a verified organisation and paid out milestone by milestone, directly to where the work happens.</p>
+        <p className="mt-4 text-lg text-ink-2">Browse active and completed campaigns by cause.</p>
       </header>
 
       <div className="mt-10 flex flex-col gap-5 border-y border-line py-5">
@@ -62,10 +62,9 @@ export default function Campaigns() {
           <div role="group" aria-labelledby="domain-label" className="flex flex-wrap gap-2">
             <Chip on={!domain} onClick={() => set('domain', '')}>All causes</Chip>
             {DOMAIN_LIST.map((d) => (
-              <Chip key={d.id} on={domain === d.id} disabled={d.comingSoon} onClick={() => set('domain', d.id)}>
+              <Chip key={d.id} on={domain === d.id} onClick={() => set('domain', d.id)}>
                 <d.Icon className="size-4" aria-hidden="true" />
                 {d.short}
-                {d.comingSoon && <span className="text-xs font-normal">· coming soon</span>}
               </Chip>
             ))}
           </div>

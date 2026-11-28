@@ -1,8 +1,3 @@
-/*
- * A donation's journey, step by step. Donations are pooled, so a donation
- * follows its campaign's milestones; the donor's share is proportional.
- * d = { amount, at, tx, campaign } where campaign includes milestones and audit.
- */
 export function donationJourney(d) {
   const c = d.campaign
   const steps = [
@@ -23,12 +18,6 @@ export function donationJourney(d) {
     } else {
       steps.push({ status: 'allocated', title: `Milestone ${m.index}: ${m.title}`, done: false, detail: `Waiting for evidence. Will be paid to ${m.destination.name}.` })
     }
-  }
-  if (c.audit) {
-    steps.push({ status: c.audit.status, title: 'Independent audit', done: c.audit.status !== 'audit_pending',
-      detail: c.audit.status === 'audit_pending' ? 'The campaign is complete; the audit has not started.' : c.audit.report })
-  } else {
-    steps.push({ status: 'audit_pending', title: 'Independent audit', done: false, detail: 'Happens after the campaign is completed.' })
   }
   return steps
 }

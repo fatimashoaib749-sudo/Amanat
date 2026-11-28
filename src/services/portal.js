@@ -1,9 +1,9 @@
 /*
  * Portal data, from the SAMPLE adapter. Later these map to contract reads
- * (donations, votes, releases) and an off-chain store (applications, audits).
+ * (donations, votes, releases) and an off-chain store (applications).
  */
 import { CAMPAIGNS, ORGANISATIONS, fakeTx } from './mock/data.js'
-import { DONOR_DONATIONS, FREEZE_TALLY, APPLICATION_DOCS, AUDITS } from './mock/portal.js'
+import { DONOR_DONATIONS, FREEZE_TALLY, APPLICATION_DOCS } from './mock/portal.js'
 import { summariseCampaign } from './money.js'
 import { donationJourney } from './journey.js'
 
@@ -93,7 +93,6 @@ export function getFrozenCases() {
 export function getRoleAssignments(demoWallets) {
   return delay([
     { wallet: demoWallets.admin, role: 'Administrator', holder: 'Amanat team (demo)' },
-    { wallet: demoWallets.auditor, role: 'Auditor', holder: 'Demo auditor' },
     ...ORGANISATIONS.filter((o) => o.verification === 'org_verified').map((o) => ({ wallet: o.wallet, role: 'Organisation', holder: o.name })),
   ])
 }
@@ -112,20 +111,6 @@ export function getActivity() {
       if (m.releasedAt) ev.push({ at: m.releasedAt, kind: `Milestone ${m.index} released`, who: `${c.title} → ${m.destination.name}`, source: 'chain', tx: m.releaseTx })
       if (m.frozenAt) ev.push({ at: m.frozenAt, kind: `Milestone ${m.index} frozen`, who: c.title, source: 'problem' })
     }
-    if (c.audit?.completedOn) ev.push({ at: c.audit.completedOn, kind: 'Audit signed off', who: c.title, source: 'attested' })
   }
   return delay(ev.sort((a, b) => b.at.localeCompare(a.at)))
-}
-
-/* ---------- Auditor ---------- */
-
-export function getAuditQueue() {
-  return delay(
-    CAMPAIGNS.filter((c) => c.status === 'completed').map((c) => ({ ...full(c), assignment: AUDITS[c.id] })),
-  )
-}
-
-export function getAuditCase(id) {
-  const c = CAMPAIGNS.find((x) => x.id === id && x.status === 'completed')
-  return delay(c ? { ...full(c), assignment: AUDITS[c.id] } : null)
 }

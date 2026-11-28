@@ -5,7 +5,6 @@ import { getOrganisation } from '../../services/index.js'
 import { formatAvax } from '../../lib/format.js'
 import StatusBadge from '../../components/ui/StatusBadge.jsx'
 import HashChip from '../../components/ui/HashChip.jsx'
-import { SampleTag } from '../../components/ui/Sample.jsx'
 import CampaignRow from '../../components/public/CampaignRow.jsx'
 import { LoadingState, ErrorState, EmptyState } from '../../components/ui/States.jsx'
 import Button from '../../components/ui/Button.jsx'
@@ -23,9 +22,10 @@ export default function Organisation() {
       </div>
     )
 
-  const released = o.campaigns.reduce((a, c) => a + c.money.released, 0)
-  const milestonesDone = o.campaigns.flatMap((c) => c.milestones).filter((m) => m.state === 'released').length
-  const milestonesTotal = o.campaigns.flatMap((c) => c.milestones).length
+  const campaigns = o.campaigns ?? []
+  const released = campaigns.reduce((a, c) => a + (c.money?.released ?? 0), 0)
+  const milestones = campaigns.flatMap((c) => c.milestones ?? [])
+  const milestonesDone = milestones.filter((m) => m.state === 'released').length
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
@@ -39,10 +39,7 @@ export default function Organisation() {
 
       <header className="grid gap-8 border-b border-line pb-10 lg:grid-cols-[1fr_22rem]">
         <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <StatusBadge status={o.verification} showSource />
-            <SampleTag />
-          </div>
+          <StatusBadge status={o.verification} showSource />
           <h1 className="mt-4 font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl">{o.name}</h1>
           <p className="mt-3 inline-flex items-center gap-1.5 text-ink-3"><MapPin className="size-4" aria-hidden="true" />{o.city}, {o.province}</p>
           <p className="mt-5 max-w-2xl text-lg text-ink-2">{o.about}</p>
@@ -50,9 +47,9 @@ export default function Organisation() {
         <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-lg border border-line bg-line">
           {[
             ['Joined', o.joined],
-            ['Verified', o.verifiedOn ?? 'Not yet'],
+            ['Documents checked', o.verifiedOn ?? 'Pending'],
             ['Released to destinations', formatAvax(released, 1)],
-            ['Milestones released', `${milestonesDone} of ${milestonesTotal}`],
+            ['Milestones released', `${milestonesDone} of ${milestones.length}`],
           ].map(([k, v]) => (
             <div key={k} className="bg-paper-raised p-4">
               <dt className="text-xs font-medium uppercase tracking-wider text-ink-3">{k}</dt>
@@ -62,21 +59,16 @@ export default function Organisation() {
           <div className="col-span-2 bg-paper-raised p-4">
             <dt className="mb-1.5 text-xs font-medium uppercase tracking-wider text-ink-3">Organisation wallet</dt>
             <dd><HashChip kind="address" value={o.wallet} sample /></dd>
-            <dd className="mt-2 text-xs text-ink-3">Used to manage campaigns and submit proof. Donor funds are never paid to this wallet.</dd>
           </div>
         </dl>
       </header>
 
       <section aria-labelledby="org-campaigns" className="pt-10">
         <h2 id="org-campaigns" className="mb-6 font-display text-3xl font-medium">Campaigns</h2>
-        {o.campaigns.length === 0 ? (
-          <EmptyState title="No campaigns yet">
-            {o.verification === 'org_pending'
-              ? 'This organisation can create campaigns only after its verification is complete.'
-              : 'This organisation hasn’t started a campaign yet.'}
-          </EmptyState>
+        {campaigns.length === 0 ? (
+          <EmptyState title="No campaigns yet">This organisation hasn’t started a campaign yet.</EmptyState>
         ) : (
-          <div className="grid gap-5">{o.campaigns.map((c) => <CampaignRow key={c.id} campaign={c} />)}</div>
+          <div className="grid gap-5">{campaigns.map((c) => <CampaignRow key={c.id} campaign={c} />)}</div>
         )}
       </section>
     </div>

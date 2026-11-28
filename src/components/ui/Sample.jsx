@@ -24,7 +24,7 @@ export function SampleBanner({ children }) {
       <p>
         <strong className="font-semibold text-ink">Sample data.</strong>{' '}
         {children ??
-          'Amanat’s smart contract is not deployed yet. Every transaction, organisation and amount on this page is simulated and is not real blockchain activity.'}
+          'Demo environment. Records are sample data or come from a local test chain; no real funds are involved.'}
       </p>
     </div>
   )

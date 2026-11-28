@@ -5,34 +5,64 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { MAP_STYLES, PAKISTAN_VIEW } from '../../config/map.js'
 import { formatAvax } from '../../lib/format.js'
 
-// MapLibre finds its worker relative to its own file, which bundlers can’t see.
-// Point it at the worker Vite ships as a separate asset.
 setWorkerUrl(workerUrl)
 
 const theme = () => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light')
 const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const hasCoords = (p) => Number.isFinite(Number(p?.lng)) && Number.isFinite(Number(p?.lat))
+const safeHref = (value) => {
+  const href = String(value ?? '')
+  return href.startsWith('/') && !href.startsWith('//') ? href : ''
+}
 
-/**
- * Campaigns and organisations on a map of Pakistan. Points are district or
- * city level only; no beneficiary location is ever plotted.
- * points: [{ id, kind: 'campaign'|'organisation', lng, lat, title, subtitle, domain?, completed?, href, amount? }]
- */
+const LEGEND = [
+  { label: 'Active campaign', fill: 'var(--viz-flood)', border: 'var(--paper-raised)' },
+  { label: 'Completed campaign', fill: 'var(--paper-raised)', border: 'var(--viz-flood)' },
+  { label: 'Organisation', fill: 'var(--paper-raised)', border: 'var(--amanat)' },
+  { label: 'Several nearby', fill: 'var(--paper-raised)', border: 'var(--line-strong)' },
+]
+
 export default function ImpactMap({ points, focus, onNavigate, reduceMotion }) {
   const box = useRef(null)
   const map = useRef(null)
+  const popup = useRef(null)
   const latest = useRef(points)
+  const focusRef = useRef(focus)
+  const navigateRef = useRef(onNavigate)
+  const motionRef = useRef(reduceMotion)
   const [failed, setFailed] = useState(false)
+  const [ring, setRing] = useState(false)
 
   useEffect(() => {
     latest.current = points
+    const source = map.current?.getSource('points')
+    if (source) source.setData(toGeo(points))
   }, [points])
 
-  // Create the map once, and rebuild its layers whenever the style (theme) loads.
   useEffect(() => {
+    navigateRef.current = onNavigate
+    motionRef.current = reduceMotion
+  }, [onNavigate, reduceMotion])
+
+  useEffect(() => {
+    focusRef.current = focus
+    const m = map.current
+    if (!m) return
+    applyFocus(m, focus)
+    popup.current?.remove()
+    popup.current = null
+    if (!focus || !hasCoords(focus)) return
+    const center = [Number(focus.lng), Number(focus.lat)]
+    m.flyTo({ center, zoom: Math.max(m.getZoom(), 7), duration: motionRef.current ? 0 : 700, essential: true })
+    showPopup(m, focus, center, popup, navigateRef.current)
+  }, [focus])
+
+  useEffect(() => {
+    let activeTheme = theme()
+
     const m = new MapLibreMap({
       container: box.current,
-      style: MAP_STYLES[theme()],
+      style: MAP_STYLES[activeTheme],
       ...PAKISTAN_VIEW,
       attributionControl: { compact: true },
       cooperativeGestures: true,
@@ -40,94 +70,217 @@ export default function ImpactMap({ points, focus, onNavigate, reduceMotion }) {
     map.current = m
     m.addControl(new NavigationControl({ showCompass: false }), 'top-right')
 
-    const addLayers = () => {
-      const color = (d) => cssVar(`--viz-${d}`) || '#888'
-      m.addSource('points', { type: 'geojson', data: toGeo(latest.current, color), cluster: true, clusterRadius: 36, clusterMaxZoom: 7 })
-      m.addLayer({ id: 'clusters', type: 'circle', source: 'points', filter: ['has', 'point_count'],
-        paint: { 'circle-color': cssVar('--thread'), 'circle-radius': ['step', ['get', 'point_count'], 16, 4, 20], 'circle-stroke-width': 3, 'circle-stroke-color': cssVar('--paper-raised') } })
-      m.addLayer({ id: 'cluster-count', type: 'symbol', source: 'points', filter: ['has', 'point_count'],
-        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 13 }, paint: { 'text-color': '#1a1407' } })
-      m.addLayer({ id: 'orgs', type: 'circle', source: 'points', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'organisation']],
-        paint: { 'circle-radius': 7, 'circle-color': cssVar('--paper-raised'), 'circle-stroke-width': 3, 'circle-stroke-color': cssVar('--amanat') } })
-      m.addLayer({ id: 'campaigns', type: 'circle', source: 'points', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'campaign']],
-        paint: {
-          'circle-radius': 9,
-          'circle-color': ['case', ['get', 'completed'], cssVar('--paper-raised'), ['get', 'color']],
-          'circle-stroke-width': ['case', ['get', 'completed'], 3.5, 2],
-          'circle-stroke-color': ['case', ['get', 'completed'], ['get', 'color'], cssVar('--paper-raised')],
-        } })
-    }
-    m.on('style.load', addLayers)
-    m.on('error', (e) => { if (e?.error?.status || /fetch|network/i.test(String(e?.error?.message))) setFailed(true) })
+    const canvas = m.getCanvas()
+    canvas.setAttribute('tabindex', '0')
+    canvas.setAttribute('aria-label', 'Map of campaigns and organisations in Pakistan')
 
-    for (const layer of ['campaigns', 'orgs']) {
-      m.on('click', layer, (e) => showPopup(m, e.features[0].properties, e.features[0].geometry.coordinates, onNavigate))
+    const build = () => {
+      if (m.getSource('points')) return
+      const paper = cssVar('--paper-raised') || '#fbf8f2'
+      const brand = cssVar('--amanat') || '#0e5a4c'
+      m.addSource('points', {
+        type: 'geojson',
+        data: toGeo(latest.current),
+        cluster: true,
+        clusterRadius: 32,
+        clusterMaxZoom: 7,
+      })
+      m.addLayer({
+        id: 'clusters',
+        type: 'circle',
+        source: 'points',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-radius': ['step', ['get', 'point_count'], 11, 5, 13, 20, 15],
+          'circle-color': paper,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': cssVar('--line-strong') || '#bfb39c',
+        },
+      })
+      m.addLayer({
+        id: 'cluster-count',
+        type: 'symbol',
+        source: 'points',
+        filter: ['has', 'point_count'],
+        layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-allow-overlap': true },
+        paint: { 'text-color': cssVar('--ink') || '#18201d' },
+      })
+      m.addLayer({
+        id: 'organisations',
+        type: 'circle',
+        source: 'points',
+        filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'organisation']],
+        paint: {
+          'circle-radius': 5.5,
+          'circle-color': paper,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': brand,
+        },
+      })
+      m.addLayer({
+        id: 'campaigns',
+        type: 'circle',
+        source: 'points',
+        filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'kind'], 'campaign']],
+        paint: {
+          'circle-radius': 6.5,
+          'circle-color': ['case', ['get', 'completed'], paper, ['get', 'color']],
+          'circle-stroke-width': 2,
+          'circle-stroke-color': ['case', ['get', 'completed'], ['get', 'color'], paper],
+        },
+      })
+      m.addLayer({
+        id: 'focus-ring',
+        type: 'circle',
+        source: 'points',
+        filter: ['==', ['get', 'id'], ''],
+        paint: {
+          'circle-radius': 11,
+          'circle-color': 'rgba(0,0,0,0)',
+          'circle-stroke-width': 2,
+          'circle-stroke-color': brand,
+        },
+      })
+      applyFocus(m, focusRef.current)
+    }
+
+    m.on('style.load', build)
+    if (m.isStyleLoaded()) build()
+    m.on('error', (e) => {
+      if (e?.error?.status || /fetch|network/i.test(String(e?.error?.message))) setFailed(true)
+    })
+
+    for (const layer of ['campaigns', 'organisations']) {
+      m.on('click', layer, (e) => {
+        const f = e.features?.[0]
+        if (!f) return
+        showPopup(m, f.properties, f.geometry.coordinates, popup, navigateRef.current)
+      })
       m.on('mouseenter', layer, () => { m.getCanvas().style.cursor = 'pointer' })
       m.on('mouseleave', layer, () => { m.getCanvas().style.cursor = '' })
     }
+
     m.on('click', 'clusters', async (e) => {
-      const f = e.features[0]
-      const zoom = await m.getSource('points').getClusterExpansionZoom(f.properties.cluster_id)
-      m.easeTo({ center: f.geometry.coordinates, zoom, duration: reduceMotion ? 0 : 500 })
+      const f = e.features?.[0]
+      if (!f?.properties?.cluster_id) return
+      try {
+        const zoom = await m.getSource('points').getClusterExpansionZoom(f.properties.cluster_id)
+        m.easeTo({ center: f.geometry.coordinates, zoom, duration: motionRef.current ? 0 : 400 })
+      } catch {
+        return undefined
+      }
     })
 
-    // Follow the site's theme toggle.
-    const obs = new MutationObserver(() => m.setStyle(MAP_STYLES[theme()]))
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    const observer = new MutationObserver(() => {
+      const next = theme()
+      if (next === activeTheme) return
+      activeTheme = next
+      m.setStyle(MAP_STYLES[next])
+    })
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
 
-    return () => { obs.disconnect(); m.remove() }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      observer.disconnect()
+      popup.current?.remove()
+      popup.current = null
+      map.current = null
+      m.remove()
+    }
   }, [])
 
-  // Update data when filters change.
-  useEffect(() => {
-    const m = map.current
-    const src = m?.getSource('points')
-    if (src) src.setData(toGeo(points, (d) => cssVar(`--viz-${d}`) || '#888'))
-  }, [points])
-
-  // Fly to a point chosen from the list.
-  useEffect(() => {
-    const m = map.current
-    if (!m || !focus) return
-    m.flyTo({ center: [focus.lng, focus.lat], zoom: 8, duration: reduceMotion ? 0 : 900 })
-    showPopup(m, { ...focus, completed: !!focus.completed }, [focus.lng, focus.lat], onNavigate)
-  }, [focus, onNavigate, reduceMotion])
-
   return (
-    <div className="relative h-full min-h-[24rem] overflow-hidden rounded-lg border border-line">
-      <div ref={box} style={{ position: 'absolute', inset: 0 }} role="region" aria-label="Map of campaigns and organisations. The list has the same information." />
+    <div
+      className="relative h-full min-h-[24rem] overflow-hidden rounded-lg border border-line"
+      onFocus={() => setRing(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setRing(false) }}
+      style={ring ? { outline: '2px solid var(--amanat)', outlineOffset: '2px' } : undefined}
+    >
+      <div ref={box} className="absolute inset-0" role="region" aria-label="Map of campaigns and organisations. The list below has the same information." />
       {failed && (
-        <div role="alert" className="absolute inset-x-4 top-4 rounded-md border border-alert bg-paper-raised p-3 text-sm text-ink shadow-2">
-          The map tiles couldn’t load. The list still shows every location.
+        <div role="alert" className="absolute inset-x-3 top-3 rounded-md border border-alert bg-paper-raised p-3 text-sm text-ink shadow-2">
+          Map tiles are unavailable. The list and region panel still show the same records.
         </div>
       )}
+      <div role="group" aria-label="Map legend" className="pointer-events-none absolute bottom-3 left-3 rounded-md border border-line bg-paper-raised/95 px-2.5 py-2 shadow-1">
+        <ul className="flex flex-col gap-1.5 text-xs text-ink-2">
+          {LEGEND.map((item) => (
+            <li key={item.label} className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: item.fill, border: `2px solid ${item.border}` }} />
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
 
-function toGeo(points, color) {
+function toGeo(points) {
+  const fallback = cssVar('--thread') || '#b07714'
   return {
     type: 'FeatureCollection',
-    features: points.map((p) => ({
+    features: points.filter(hasCoords).map((p) => ({
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: [p.lng, p.lat] },
-      properties: { ...p, color: p.domain ? color(p.domain) : '', completed: !!p.completed },
+      geometry: { type: 'Point', coordinates: [Number(p.lng), Number(p.lat)] },
+      properties: {
+        ...p,
+        id: String(p.id),
+        color: p.domain ? cssVar(`--viz-${p.domain}`) || fallback : fallback,
+        completed: !!p.completed,
+      },
     })),
   }
 }
 
-let popup
-function showPopup(m, p, coords, onNavigate) {
-  popup?.remove()
+function applyFocus(m, focus) {
+  if (!m.getLayer('focus-ring')) return
+  m.setFilter('focus-ring', focus && focus.id != null
+    ? ['all', ['==', ['get', 'id'], String(focus.id)], ['==', ['get', 'kind'], focus.kind]]
+    : ['==', ['get', 'id'], ''])
+}
+
+function showPopup(m, p, coords, popupRef, onNavigate) {
+  popupRef.current?.remove()
   const el = document.createElement('div')
   el.className = 'amanat-popup'
-  el.innerHTML = `
-    <p class="kind">${p.kind === 'organisation' ? 'Organisation' : p.completed ? 'Completed campaign' : 'Active campaign'}</p>
-    <p class="title">${esc(p.title)}</p>
-    <p class="sub">${esc(p.subtitle)}</p>
-    ${p.amount ? `<p class="sub">${esc(formatAvax(Number(p.amount)))} raised</p>` : ''}
-    <a href="${esc(p.href)}">Open ${p.kind === 'organisation' ? 'profile' : 'campaign'} →</a>`
-  el.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); onNavigate(p.href) })
-  popup = new Popup({ offset: 14, maxWidth: '260px' }).setLngLat(coords).setDOMContent(el).addTo(m)
+
+  const kind = document.createElement('p')
+  kind.className = 'kind'
+  kind.textContent = p.kind === 'organisation' ? 'Organisation' : p.completed ? 'Completed campaign' : 'Active campaign'
+  const title = document.createElement('p')
+  title.className = 'title'
+  title.textContent = p.title || 'Untitled'
+  el.append(kind, title)
+
+  if (p.subtitle) {
+    const sub = document.createElement('p')
+    sub.className = 'sub'
+    sub.textContent = p.subtitle
+    el.append(sub)
+  }
+  if (p.amount) {
+    const amount = document.createElement('p')
+    amount.className = 'sub'
+    amount.style.marginTop = '6px'
+    amount.textContent = `${formatAvax(Number(p.amount))} raised`
+    el.append(amount)
+  }
+
+  const href = safeHref(p.href)
+  if (href) {
+    const link = document.createElement('a')
+    link.href = href
+    link.textContent = p.kind === 'organisation' ? 'Open organisation →' : 'Open campaign →'
+    link.style.cssText = 'border-top:1px solid var(--line);margin-top:10px;padding-top:8px;text-decoration:none'
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      onNavigate?.(href)
+    })
+    el.append(link)
+  }
+
+  popupRef.current = new Popup({ offset: 12, maxWidth: '260px', closeOnClick: true })
+    .setLngLat(coords)
+    .setDOMContent(el)
+    .addTo(m)
 }

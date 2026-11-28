@@ -2,28 +2,25 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router'
 import { Menu, X, LogOut, ArrowUpRight } from 'lucide-react'
 import { useSession } from '../auth/session.jsx'
+import { authApi, isAuthEnabled } from '../lib/apiClient.js'
 import { Wordmark, MarkArch } from '../components/brand/Logo.jsx'
 import ThemeToggle from '../components/ui/ThemeToggle.jsx'
 import HashChip from '../components/ui/HashChip.jsx'
+import BackLink from '../components/ui/BackLink.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
 import { LoadingState } from '../components/ui/States.jsx'
 
-/**
- * Shared shell for every role portal: the same sidebar, typography and
- * status language, with role-specific navigation.
- */
 export default function PortalLayout() {
-  const { role, signOut } = useSession()
+  const { role, user, signOut } = useSession()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const menuButton = useRef(null)
 
-  // Escape closes the mobile menu and returns focus to its button.
   useEffect(() => {
     if (!open) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
         setOpen(false)
         menuButton.current?.focus()
       }
@@ -31,6 +28,7 @@ export default function PortalLayout() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
+
   const [menuPath, setMenuPath] = useState(pathname)
   if (menuPath !== pathname) {
     setMenuPath(pathname)
@@ -43,7 +41,7 @@ export default function PortalLayout() {
         <NavLink
           key={to}
           to={to}
-          end
+          end={to === role.home}
           className={({ isActive }) =>
             `flex items-center gap-3 rounded-[var(--radius-seal)] px-3 py-2 text-[0.9375rem] transition-colors ${
               isActive ? 'bg-paper-raised font-semibold text-ink shadow-1' : 'text-ink-2 hover:bg-paper-raised/60 hover:text-ink'
@@ -61,17 +59,26 @@ export default function PortalLayout() {
     </nav>
   )
 
+  async function leave() {
+    if (user && isAuthEnabled()) {
+      try { await authApi.logout() } catch { void 0 }
+    }
+    signOut()
+    navigate('/connect')
+  }
+
+  const wallet = user?.wallets?.[0]?.address ?? role.wallet
   const footer = (
     <div className="flex flex-col gap-3 border-t border-line pt-4">
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-ink-3">Signed in as</span>
-        <span className="font-semibold text-ink">Demo {role.label.toLowerCase()}</span>
-        <HashChip kind="address" value={role.wallet} sample />
+        <span className="font-semibold text-ink">{user?.displayName || user?.email || `Demo ${role.label.toLowerCase()}`}</span>
+        <HashChip kind="address" value={wallet} sample={!user} />
       </div>
       <ThemeToggle />
       <div className="flex flex-col gap-1 text-sm">
         <Link to="/" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-ink">Public site <ArrowUpRight className="size-3.5" aria-hidden="true" /></Link>
-        <button type="button" onClick={() => { signOut(); navigate('/connect') }} className="inline-flex items-center gap-1.5 text-left text-ink-2 hover:text-ink">
+        <button type="button" onClick={leave} className="inline-flex items-center gap-1.5 text-left text-ink-2 hover:text-ink">
           <LogOut className="size-3.5" aria-hidden="true" /> Sign out
         </button>
       </div>
@@ -83,11 +90,13 @@ export default function PortalLayout() {
       <ScrollRestoration />
       <a href="#portal-main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-paper-raised focus:px-3 focus:py-2">Skip to content</a>
 
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-svh flex-col gap-8 border-r border-line bg-paper-sunken px-4 py-5 lg:flex">
-        <Link to={role.home} className="px-2 text-amanat" aria-label={`${role.label} dashboard`}>
-          <Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" />
-        </Link>
+      <aside className="sticky top-0 hidden h-svh flex-col gap-6 border-r border-line bg-paper-sunken px-4 py-5 lg:flex">
+        <div className="flex flex-col gap-3 px-2">
+          <Link to={role.home} className="text-amanat" aria-label={`${role.label} dashboard`}>
+            <Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" />
+          </Link>
+          <BackLink to="/">Public site</BackLink>
+        </div>
         <div className="flex flex-col gap-2">
           <span className="px-3 text-xs font-semibold uppercase tracking-wider text-ink-3">{role.label}</span>
           {nav}
@@ -95,16 +104,18 @@ export default function PortalLayout() {
         <div className="mt-auto">{footer}</div>
       </aside>
 
-      {/* Mobile top bar */}
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur-sm lg:hidden">
-        <Link to={role.home} className="text-amanat" aria-label={`${role.label} dashboard`}><Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" /></Link>
+        <div className="flex items-center gap-3">
+          <BackLink to="/"><span className="sr-only sm:not-sr-only">Back</span></BackLink>
+          <Link to={role.home} className="text-amanat" aria-label={`${role.label} dashboard`}><Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" /></Link>
+        </div>
         <button
           type="button"
           aria-expanded={open}
           ref={menuButton}
-              aria-controls="portal-mobile-nav"
+          aria-controls="portal-mobile-nav"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen((value) => !value)}
           className="inline-flex size-10 items-center justify-center rounded-[var(--radius-seal)] border border-line"
         >
           {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
@@ -118,10 +129,7 @@ export default function PortalLayout() {
       )}
 
       <div className="min-w-0">
-        <SampleBanner>
-          You’re exploring as a demo {role.label.toLowerCase()} with a simulated wallet. Everything here is sample data, and actions do not send
-          transactions.
-        </SampleBanner>
+        <SampleBanner>Demo role with sample records. Actions here do not send transactions.</SampleBanner>
         <main id="portal-main" className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10">
           <Suspense fallback={<LoadingState rows={4} />}>
             <Outlet />

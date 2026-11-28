@@ -1,92 +1,169 @@
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Wallet, ArrowRight, Check, Minus, FlaskConical } from 'lucide-react'
+import { ArrowRight, FlaskConical, LockKeyhole } from 'lucide-react'
 import { ROLE_LIST, ROLES } from '../auth/roles.js'
 import { useSession } from '../auth/session.jsx'
+import { authApi, isAuthEnabled } from '../lib/apiClient.js'
 import { Wordmark, MarkArch } from '../components/brand/Logo.jsx'
-import PatternRule from '../components/brand/PatternRule.jsx'
+import BackLink from '../components/ui/BackLink.jsx'
 import ThemeToggle from '../components/ui/ThemeToggle.jsx'
 import Button from '../components/ui/Button.jsx'
 import HashChip from '../components/ui/HashChip.jsx'
 
+const authEnabled = isAuthEnabled()
+
+function homeFor(user) {
+  const roles = Array.isArray(user?.roles) ? user.roles.map((r) => String(r).toLowerCase()) : []
+  if (roles.includes('admin')) return ROLES.admin.home
+  if (roles.includes('organisation')) return ROLES.organisation.home
+  return ROLES.donor.home
+}
+
+function nextTarget(next, home) {
+  if (!next || !next.startsWith('/') || next.startsWith('//')) return home
+  return next === home || next.startsWith(`${home}/`) ? next : home
+}
+
+function AccountForm({ next, onSignedIn }) {
+  const [register, setRegister] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [values, setValues] = useState({ email: '', password: '', displayName: '' })
+
+  async function submit(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      const payload = register
+        ? await authApi.register({ email: values.email, password: values.password, displayName: values.displayName || undefined })
+        : await authApi.login({ email: values.email, password: values.password })
+      if (!payload?.user) throw new Error('The account response was incomplete.')
+      onSignedIn(payload.user, nextTarget(next, homeFor(payload.user)))
+    } catch (err) {
+      setError(err?.message || 'Sign in failed. Check your details and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const field = 'h-11 w-full rounded-[var(--radius-seal)] border border-line-strong bg-paper px-3 text-sm text-ink'
+
+  return (
+    <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
+      {register && (
+        <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+          Name
+          <input className={field} value={values.displayName} onChange={(e) => setValues({ ...values, displayName: e.target.value })} autoComplete="name" />
+        </label>
+      )}
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+        Email
+        <input className={field} type="email" required value={values.email} onChange={(e) => setValues({ ...values, email: e.target.value })} autoComplete="email" />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
+        Password
+        <input className={field} type="password" required minLength={8} value={values.password} onChange={(e) => setValues({ ...values, password: e.target.value })} autoComplete={register ? 'new-password' : 'current-password'} />
+      </label>
+      {error && <p role="alert" className="rounded-[var(--radius-seal)] border border-alert bg-alert-soft px-3 py-2 text-sm text-ink">{error}</p>}
+      <Button type="submit" disabled={busy} className="w-full">{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}</Button>
+      <button type="button" onClick={() => { setRegister((v) => !v); setError('') }} className="self-start text-sm font-medium text-amanat hover:underline">
+        {register ? 'I already have an account' : 'Create an account'}
+      </button>
+    </form>
+  )
+}
+
 export default function Connect() {
-  const { role, signIn, signOut } = useSession()
+  const { role, user, signIn, signInWithUser, signOut } = useSession()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next')
 
   function enter(id) {
     signIn(id)
-    const target = next && next.startsWith(ROLES[id].home) ? next : ROLES[id].home
-    navigate(target, { replace: true })
+    navigate(nextTarget(next, ROLES[id].home), { replace: true })
+  }
+
+  async function leave() {
+    if (user && authEnabled) {
+      try { await authApi.logout() } catch { void 0 }
+    }
+    signOut()
   }
 
   return (
     <div className="min-h-svh bg-paper text-ink">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-        <Link to="/" className="text-amanat" aria-label="Amanat home"><Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" /></Link>
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="flex items-center gap-4">
+          <BackLink to="/">Back to site</BackLink>
+          <Link to="/" className="text-amanat" aria-label="Amanat home"><Wordmark Mark={MarkArch} size="sm" accent="var(--thread)" /></Link>
+        </div>
         <ThemeToggle />
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6">
-        <h1 className="font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl">Sign in to Amanat</h1>
-        <p className="mt-3 max-w-2xl text-lg text-ink-2">On Amanat, your wallet is your identity. What you can do depends on the role linked to it.</p>
-
-        <section aria-labelledby="wallet-h" className="mt-10 flex flex-col gap-4 rounded-lg border border-line bg-paper-raised p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-4">
-            <Wallet className="mt-1 size-6 shrink-0 text-ink-3" aria-hidden="true" />
-            <div>
-              <h2 id="wallet-h" className="font-semibold text-ink">Connect a wallet</h2>
-              <p className="text-sm text-ink-2">Core or MetaMask on Avalanche Fuji. Available once the smart contract is deployed.</p>
-            </div>
-          </div>
-          <Button disabled variant="secondary">Connect wallet (not available yet)</Button>
-        </section>
-
-        <PatternRule className="my-12" />
-
-        <section aria-labelledby="demo-h">
-          <div className="flex flex-wrap items-center gap-3">
-            <FlaskConical className="size-5 text-thread-text" aria-hidden="true" />
-            <h2 id="demo-h" className="font-display text-2xl text-ink">Explore with a demo role</h2>
-          </div>
-          <p className="mt-2 max-w-2xl text-ink-2">
-            Each demo role uses a simulated wallet and sample data. No real wallet is connected and actions don’t send transactions.
+      <main className="mx-auto grid max-w-6xl gap-10 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-thread-text">Account access</p>
+          <h1 className="mt-3 font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl">Sign in to Amanat</h1>
+          <p className="mt-4 max-w-md text-lg text-ink-2">
+            Open the dashboard for your role, follow donations and act on records that need your attention.
           </p>
 
           {role && (
-            <div className="mt-6 flex flex-wrap items-center gap-3 rounded-md border border-dashed border-line-strong bg-paper-sunken p-4 text-sm">
-              <span>You’re exploring as <strong>{role.label}</strong>.</span>
-              <Button as={Link} to={role.home} size="sm">Continue <ArrowRight className="size-4" aria-hidden="true" /></Button>
-              <Button size="sm" variant="quiet" onClick={signOut}>Sign out</Button>
+            <div className="mt-8 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-paper-raised p-4 text-sm">
+              <span className="text-ink-2">Signed in as <strong className="text-ink">{user?.displayName || user?.email || `Demo ${role.label.toLowerCase()}`}</strong>.</span>
+              <div className="flex gap-2">
+                <Button as={Link} to={role.home} size="sm">Continue</Button>
+                <Button size="sm" variant="quiet" onClick={leave}>Sign out</Button>
+              </div>
             </div>
           )}
+        </div>
 
-          <ul className="mt-8 grid gap-5 md:grid-cols-2">
-            {ROLE_LIST.map((r) => (
-              <li key={r.id} className="flex flex-col gap-4 rounded-lg border border-line bg-paper-raised p-6">
-                <div>
-                  <h3 className="font-display text-2xl text-ink">{r.label}</h3>
-                  <p className="mt-1 text-sm text-ink-2">{r.summary}</p>
-                </div>
-                <div className="grid gap-4 text-sm sm:grid-cols-2">
-                  <ul className="flex flex-col gap-1.5" aria-label={`${r.label} can`}>
-                    {r.can.map((c) => <li key={c} className="flex gap-2 text-ink-2"><Check className="mt-0.5 size-4 shrink-0 text-amanat" aria-hidden="true" />{c}</li>)}
-                  </ul>
-                  <ul className="flex flex-col gap-1.5" aria-label={`${r.label} cannot`}>
-                    {r.cannot.map((c) => <li key={c} className="flex gap-2 text-ink-3"><Minus className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{c}</li>)}
-                  </ul>
-                </div>
-                <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-                  <HashChip kind="address" value={r.wallet} sample />
-                  <Button onClick={() => enter(r.id)}>Explore as {r.label.toLowerCase()} <ArrowRight className="size-4" aria-hidden="true" /></Button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-sm text-ink-3">
-            Organisations’ suppliers and shops (destinations) will get their own interface later; it isn’t part of this demo.
-          </p>
-        </section>
+        <div className="flex flex-col gap-6">
+          <section aria-labelledby="account-h" className="rounded-lg border border-line bg-paper-raised p-6">
+            <div className="flex items-center gap-2">
+              <LockKeyhole className="size-5 text-ink-3" aria-hidden="true" />
+              <h2 id="account-h" className="font-display text-2xl text-ink">Your account</h2>
+            </div>
+            {authEnabled ? (
+              <AccountForm
+                next={next}
+                onSignedIn={(signedUser, target) => {
+                  signInWithUser(signedUser)
+                  navigate(target, { replace: true })
+                }}
+              />
+            ) : (
+              <p className="mt-3 max-w-prose text-sm text-ink-2">
+                Email sign-in is available when the account API is enabled for this deployment. For this demo, continue with a role below.
+              </p>
+            )}
+          </section>
+
+          <section aria-labelledby="demo-h" className="rounded-lg border border-line bg-paper-raised p-6">
+            <div className="flex items-center gap-2">
+              <FlaskConical className="size-5 text-thread-text" aria-hidden="true" />
+              <h2 id="demo-h" className="font-display text-2xl text-ink">Demo access</h2>
+            </div>
+            <p className="mt-2 text-sm text-ink-2">Each role uses a simulated wallet and sample records. No real transactions are sent.</p>
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              {ROLE_LIST.map((r) => (
+                <li key={r.id} className="flex flex-col gap-4 rounded-lg border border-line bg-paper p-5">
+                  <div>
+                    <h3 className="font-semibold text-ink">{r.label}</h3>
+                    <p className="mt-1 text-sm text-ink-2">{r.summary}</p>
+                  </div>
+                  <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
+                    <HashChip kind="address" value={r.wallet} sample />
+                    <Button size="sm" onClick={() => enter(r.id)}>Open <ArrowRight className="size-4" aria-hidden="true" /></Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </main>
     </div>
   )

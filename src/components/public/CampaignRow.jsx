@@ -33,7 +33,6 @@ export default function CampaignRow({ campaign: c }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-2">
               {c.status === 'completed' && <StatusBadge status="campaign_completed" size="sm" />}
-              {c.audit && <StatusBadge status={c.audit.status} size="sm" />}
               {c.milestones.some((m) => m.state === 'frozen') && <StatusBadge status="frozen" size="sm" />}
               {c.milestones.some((m) => m.state === 'objection_open') && <StatusBadge status="objection_open" size="sm" />}
             </div>

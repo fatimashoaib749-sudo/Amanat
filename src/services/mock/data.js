@@ -115,7 +115,6 @@ export const CAMPAIGNS = [
       { date: '2026-11-27', text: 'Transport contract signed; loading photos uploaded as evidence for Milestone 2.' },
       { date: '2026-11-14', text: 'Milestone 1 released: the contract paid Al-Noor Ration Store directly.' },
     ],
-    audit: null,
   },
   {
     id: 'multan-ramadan-packs',
@@ -131,7 +130,6 @@ export const CAMPAIGNS = [
       { title: 'Remaining 120 packs', amount: 12, destination: dest('Hussain Agahi Karyana', 'Ration shop'), state: 'allocated' },
     ],
     updates: [{ date: '2026-11-03', text: 'Campaign created. Shops have agreed prices per pack.' }],
-    audit: null,
   },
   {
     id: 'lyari-dialysis',
@@ -154,7 +152,6 @@ export const CAMPAIGNS = [
       { date: '2026-11-22', text: 'Milestone 2 frozen by donor vote. The organisation says it will upload a corrected bill.' },
       { date: '2026-10-30', text: 'Milestone 1 released directly to the hospital.' },
     ],
-    audit: null,
   },
   {
     id: 'thar-school-year',
@@ -172,7 +169,6 @@ export const CAMPAIGNS = [
       { title: 'Term 3', amount: 12, destination: dest('Lantern School No. 2', 'School'), state: 'allocated' },
     ],
     updates: [{ date: '2026-10-02', text: 'Term 1 fees released to the school.' }],
-    audit: null,
   },
   {
     id: 'swat-zakat-winter',
@@ -188,7 +184,6 @@ export const CAMPAIGNS = [
       { title: 'January distribution', amount: 10, destination: dest('Mingora Bazaar Store', 'Ration shop'), state: 'allocated' },
     ],
     updates: [{ date: '2026-11-10', text: 'Campaign created. Eligibility assessment under way.' }],
-    audit: null,
   },
   {
     id: 'swat-winter-shelter',
@@ -205,8 +200,7 @@ export const CAMPAIGNS = [
       { title: 'Stoves and fuel', amount: 8, destination: dest('Swat Gas & Stove', 'Supplier'), state: 'released',
         proof: { label: 'Supplier invoice and delivery photos', submittedAt: '2026-10-18 13:00' }, releasedAt: '2026-10-20 13:05' },
     ],
-    updates: [{ date: '2026-10-20', text: 'All milestones released. Campaign completed; audit not started yet.' }],
-    audit: { status: 'audit_pending' },
+    updates: [{ date: '2026-10-20', text: 'All milestones released. Campaign completed.' }],
   },
   {
     id: 'thar-textbooks',
@@ -221,8 +215,7 @@ export const CAMPAIGNS = [
       { title: 'Textbook sets', amount: 10, destination: dest('Hyderabad Book Distributors', 'Supplier'), state: 'released',
         proof: { label: 'Distributor invoice and delivery note', submittedAt: '2026-09-22 11:00' }, releasedAt: '2026-09-24 11:05' },
     ],
-    updates: [{ date: '2026-11-18', text: 'Independent audit completed with no findings.' }],
-    audit: { status: 'audit_passed', by: 'Sample Audit Partners (fictional)', completedOn: '2026-11-18', report: 'Reconciliation of 1 milestone against invoice and delivery note.' },
+    updates: [{ date: '2026-09-24', text: 'Textbook sets delivered; all milestones released.' }],
   },
 ].map((c) => ({
   ...c,

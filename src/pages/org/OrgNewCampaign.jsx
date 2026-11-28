@@ -64,7 +64,7 @@ export default function OrgNewCampaign() {
   return (
     <>
       <PageHeader back={['/org/campaigns', 'Campaigns']} kicker="Organisation" title="New campaign">
-        Set out the plan in milestones. Each milestone pays one destination directly, only after you submit evidence.
+        Set the goal and the milestones that pay each destination.
       </PageHeader>
 
       <form onSubmit={submit} noValidate className="flex flex-col gap-6">
@@ -146,7 +146,7 @@ export default function OrgNewCampaign() {
           <div role="status" className="flex gap-3 rounded-lg border border-dashed border-line-strong bg-paper-sunken p-5">
             <Info className="mt-0.5 size-5 shrink-0 text-thread-text" aria-hidden="true" />
             <div className="text-sm text-ink-2">
-              <p><strong className="text-ink">Simulated.</strong> This would call <code className="font-mono text-ink">createCampaign()</code> with a goal of {formatAvax(preview.goal)} across {preview.milestones.length} milestone{preview.milestones.length > 1 ? 's' : ''}. Nothing was sent and no campaign was created.</p>
+              <p><strong className="text-ink">Simulated.</strong> Would call <code className="font-mono text-ink">createCampaign()</code> for {formatAvax(preview.goal)} across {preview.milestones.length} milestone{preview.milestones.length > 1 ? 's' : ''}. Nothing was sent.</p>
               <ul className="mt-2 list-disc pl-5">
                 {preview.milestones.map((m, i) => <li key={i}>{m.title}: {formatAvax(Number(m.amount))} → {m.destName}</li>)}
               </ul>
