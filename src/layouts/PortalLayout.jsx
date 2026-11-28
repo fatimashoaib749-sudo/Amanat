@@ -10,11 +10,14 @@ import HashChip from '../components/ui/HashChip.jsx'
 import BackLink from '../components/ui/BackLink.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
 import { LoadingState } from '../components/ui/States.jsx'
+import MetaMaskConnect from '../components/wallet/MetaMaskConnect.jsx'
+import { useWallet } from '../wallet/context.js'
 import { getDemoAccounts, isDemoEnabled } from '../services/demoApi.js'
 import { DEMO_ACCOUNT_EVENT, demoAccountsForRole, demoAccountLabel, getDemoAccountId, setDemoAccountId } from '../services/demoAccount.js'
 
 export default function PortalLayout() {
   const { role, user, signOut } = useSession()
+  const { address: connectedWallet } = useWallet()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
@@ -99,7 +102,10 @@ export default function PortalLayout() {
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-ink-3">Signed in as</span>
         <span className="font-semibold text-ink">{signedInAs}</span>
+        <span className="text-xs text-ink-3">Record wallet</span>
         <HashChip kind="address" value={wallet} sample={!user} />
+        {connectedWallet && <span className="text-xs text-ink-3">{role.id === 'donor' ? 'Connected donor wallet' : 'Connected wallet'}</span>}
+        <MetaMaskConnect className={connectedWallet ? '' : 'mt-1'} />
         {live && demoAccountsForRole(role.id).length > 0 && (
           <label className="flex flex-col gap-1 text-xs text-ink-3" htmlFor={`demo-account-${role.id}`}>
             Demo account

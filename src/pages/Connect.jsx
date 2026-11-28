@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { ArrowRight, FlaskConical, LockKeyhole } from 'lucide-react'
+import { ArrowRight, FlaskConical, LockKeyhole, Wallet } from 'lucide-react'
 import { ROLE_LIST, ROLES } from '../auth/roles.js'
 import { useSession } from '../auth/session.jsx'
 import { authApi, isAuthEnabled } from '../lib/apiClient.js'
@@ -9,6 +9,8 @@ import BackLink from '../components/ui/BackLink.jsx'
 import ThemeToggle from '../components/ui/ThemeToggle.jsx'
 import Button from '../components/ui/Button.jsx'
 import HashChip from '../components/ui/HashChip.jsx'
+import MetaMaskConnect from '../components/wallet/MetaMaskConnect.jsx'
+import { useWallet } from '../wallet/context.js'
 
 const authEnabled = isAuthEnabled()
 
@@ -79,6 +81,8 @@ export default function Connect() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next')
+  const { address: walletAddress } = useWallet()
+  const donorTarget = next?.startsWith('/donor') ? nextTarget(next, ROLES.donor.home) : ROLES.donor.home
 
   function enter(id) {
     signIn(id)
@@ -142,12 +146,33 @@ export default function Connect() {
             )}
           </section>
 
+          <section aria-labelledby="wallet-h" className="rounded-lg border border-line bg-paper-raised p-6">
+            <div className="flex items-center gap-2">
+              <Wallet className="size-5 text-thread-text" aria-hidden="true" />
+              <h2 id="wallet-h" className="font-display text-2xl text-ink">Donor wallet</h2>
+            </div>
+            <p className="mt-2 max-w-prose text-sm text-ink-2">
+              Connect MetaMask to Avalanche Fuji testnet. Amanat adds the network if it is missing and asks MetaMask to switch to it. Fuji AVAX is test currency with no value.
+            </p>
+            <div className="mt-5 flex flex-col gap-3">
+              <MetaMaskConnect
+                onConnected={() => {
+                  signIn('donor')
+                  navigate(donorTarget, { replace: true })
+                }}
+              />
+              {walletAddress && (
+                <Button as={Link} to={donorTarget} size="sm">Open donor dashboard <ArrowRight className="size-4" aria-hidden="true" /></Button>
+              )}
+            </div>
+          </section>
+
           <section aria-labelledby="demo-h" className="rounded-lg border border-line bg-paper-raised p-6">
             <div className="flex items-center gap-2">
               <FlaskConical className="size-5 text-thread-text" aria-hidden="true" />
               <h2 id="demo-h" className="font-display text-2xl text-ink">Demo access</h2>
             </div>
-            <p className="mt-2 text-sm text-ink-2">Each role uses a simulated wallet and sample records. No real transactions are sent.</p>
+            <p className="mt-2 text-sm text-ink-2">Each role uses a simulated wallet and sample records. Connect MetaMask above to use your own Fuji test wallet as the donor.</p>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {ROLE_LIST.map((r) => (
                 <li key={r.id} className="flex flex-col gap-4 rounded-lg border border-line bg-paper p-5">

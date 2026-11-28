@@ -4,6 +4,7 @@ import PublicLayout from './layouts/PublicLayout.jsx'
 import PortalLayout from './layouts/PortalLayout.jsx'
 import { SessionProvider } from './auth/session.jsx'
 import { CurrencyProvider } from './currency/currency.jsx'
+import WalletProvider from './wallet/WalletProvider.jsx'
 import RequireRole from './auth/RequireRole.jsx'
 
 const page = (load) => lazy(load)
@@ -108,9 +109,11 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <CurrencyProvider>
-      <SessionProvider>
-        <RouterProvider router={router} />
-      </SessionProvider>
+      <WalletProvider>
+        <SessionProvider>
+          <RouterProvider router={router} />
+        </SessionProvider>
+      </WalletProvider>
     </CurrencyProvider>
   )
 }
