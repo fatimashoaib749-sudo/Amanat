@@ -14,7 +14,7 @@ export function SampleTag({ label = 'Sample' }) {
 }
 
 /** Page-level notice. Shown wherever sample data appears. */
-export function SampleBanner({ children }) {
+export function SampleBanner({ children, title = 'Sample data.' }) {
   return (
     <div
       role="note"
@@ -22,7 +22,7 @@ export function SampleBanner({ children }) {
     >
       <FlaskConical className="mt-0.5 size-4 shrink-0 text-thread-text" aria-hidden="true" />
       <p>
-        <strong className="font-semibold text-ink">Sample data.</strong>{' '}
+        <strong className="font-semibold text-ink">{title}</strong>{' '}
         {children ??
           'Demo environment. Records are sample data or come from a local test chain; no real funds are involved.'}
       </p>

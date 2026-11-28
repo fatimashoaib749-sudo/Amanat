@@ -10,6 +10,7 @@ import BackLink from '../components/ui/BackLink.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
 import { LoadingState } from '../components/ui/States.jsx'
 import { useSession } from '../auth/session.jsx'
+import { isDemoEnabled } from '../services/demoApi.js'
 
 const NAV = [
   ['/campaigns', 'Campaigns'],
@@ -114,7 +115,11 @@ export default function PublicLayout() {
       </header>
 
       <ScrollRestoration />
-      <SampleBanner />
+      <SampleBanner title={isDemoEnabled() ? 'Local test chain.' : undefined}>
+        {isDemoEnabled()
+          ? 'Campaign records and donations come from a local simulated chain on this computer. Transactions are real contract executions; the AVAX has no value.'
+          : undefined}
+      </SampleBanner>
 
       <main id="main" className="flex-1" key={locationKey}>
         <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16 sm:px-6"><LoadingState rows={4} /></div>}>

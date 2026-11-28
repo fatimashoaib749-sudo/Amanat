@@ -10,6 +10,8 @@ import HashChip from '../components/ui/HashChip.jsx'
 import BackLink from '../components/ui/BackLink.jsx'
 import { SampleBanner } from '../components/ui/Sample.jsx'
 import { LoadingState } from '../components/ui/States.jsx'
+import { getDemoAccounts, isDemoEnabled } from '../services/demoApi.js'
+import { DEMO_ACCOUNT_EVENT, demoAccountsForRole, demoAccountLabel, getDemoAccountId, setDemoAccountId } from '../services/demoAccount.js'
 
 export default function PortalLayout() {
   const { role, user, signOut } = useSession()
@@ -17,6 +19,28 @@ export default function PortalLayout() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const menuButton = useRef(null)
+  const live = isDemoEnabled()
+  const [demoPersona, setDemoPersona] = useState(null)
+
+  useEffect(() => {
+    if (!live) return undefined
+    let active = true
+    const load = async () => {
+      try {
+        const id = getDemoAccountId(role?.id)
+        const { data } = await getDemoAccounts()
+        if (active) setDemoPersona(data.find((p) => p.id === id) ?? null)
+      } catch {
+        if (active) setDemoPersona(null)
+      }
+    }
+    load()
+    window.addEventListener(DEMO_ACCOUNT_EVENT, load)
+    return () => {
+      active = false
+      window.removeEventListener(DEMO_ACCOUNT_EVENT, load)
+    }
+  }, [live, role?.id])
 
   useEffect(() => {
     if (!open) return
@@ -68,13 +92,29 @@ export default function PortalLayout() {
     navigate('/connect')
   }
 
-  const wallet = user?.wallets?.[0]?.address ?? role.wallet
+  const wallet = live ? demoPersona?.address ?? role.wallet : user?.wallets?.[0]?.address ?? role.wallet
+  const signedInAs = user?.displayName || user?.email || (live && demoPersona ? demoPersona.label : `Demo ${role.label.toLowerCase()}`)
   const footer = (
     <div className="flex flex-col gap-3 border-t border-line pt-4">
       <div className="flex flex-col gap-1.5">
         <span className="text-xs text-ink-3">Signed in as</span>
-        <span className="font-semibold text-ink">{user?.displayName || user?.email || `Demo ${role.label.toLowerCase()}`}</span>
+        <span className="font-semibold text-ink">{signedInAs}</span>
         <HashChip kind="address" value={wallet} sample={!user} />
+        {live && demoAccountsForRole(role.id).length > 0 && (
+          <label className="flex flex-col gap-1 text-xs text-ink-3" htmlFor={`demo-account-${role.id}`}>
+            Demo account
+            <select
+              id={`demo-account-${role.id}`}
+              value={demoPersona?.id ?? getDemoAccountId(role.id)}
+              onChange={(e) => setDemoAccountId(role.id, e.target.value)}
+              className="h-9 rounded-[var(--radius-seal)] border border-line-strong bg-paper px-2 text-sm text-ink"
+            >
+              {demoAccountsForRole(role.id).map((persona) => (
+                <option key={persona} value={persona}>{demoAccountLabel(persona)}</option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <div className="flex flex-col gap-2">
         <ThemeToggle />
@@ -133,7 +173,11 @@ export default function PortalLayout() {
       )}
 
       <div className="min-w-0">
-        <SampleBanner>Demo role with sample records. Actions here do not send transactions.</SampleBanner>
+        <SampleBanner title={live ? 'Local test chain.' : undefined}>
+          {live
+            ? 'Donations here send real contract transactions on this computer. The AVAX is test currency with no value, and nothing is public.'
+            : 'Demo role with sample records. Actions here do not send transactions.'}
+        </SampleBanner>
         <main id="portal-main" className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-10">
           <Suspense fallback={<LoadingState rows={4} />}>
             <Outlet />

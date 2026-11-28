@@ -1,11 +1,13 @@
 /*
- * Portal data, from the SAMPLE adapter. Later these map to contract reads
- * (donations, votes, releases) and an off-chain store (applications).
+ * Portal data. Sample records by default; with VITE_DATA_SOURCE=demo the same
+ * shapes come from contract donations, votes and releases via the demo API.
  */
 import { CAMPAIGNS, ORGANISATIONS, fakeTx } from './mock/data.js'
 import { DONOR_DONATIONS, FREEZE_TALLY, APPLICATION_DOCS } from './mock/portal.js'
 import { summariseCampaign } from './money.js'
 import { donationJourney } from './journey.js'
+import { isDemoEnabled } from './demoApi.js'
+import * as live from './live/portal.js'
 
 const delay = (v) => new Promise((r) => setTimeout(() => r(v), 120))
 const full = (c) => ({ ...c, org: ORGANISATIONS.find((o) => o.id === c.orgId), money: summariseCampaign(c) })
@@ -27,15 +29,18 @@ function withShare(d) {
 }
 
 export function getDonorDonations() {
+  if (isDemoEnabled()) return live.getDonorDonations()
   return delay(DONOR_DONATIONS.map(withShare).sort((a, b) => b.at.localeCompare(a.at)))
 }
 
 export function getDonorDonation(id) {
+  if (isDemoEnabled()) return live.getDonorDonation(id)
   const d = DONOR_DONATIONS.find((x) => x.id === id)
   return delay(d ? { ...withShare(d), journey: donationJourney(withShare(d)) } : null)
 }
 
 export function getDonorObjections() {
+  if (isDemoEnabled()) return live.getDonorObjections()
   const mine = new Map()
   for (const d of DONOR_DONATIONS) mine.set(d.campaignId, (mine.get(d.campaignId) ?? 0) + d.amount)
   const out = []
@@ -51,6 +56,7 @@ export function getDonorObjections() {
 }
 
 export function getDonorRefunds() {
+  if (isDemoEnabled()) return live.getDonorRefunds()
   return delay(
     DONOR_DONATIONS.map(withShare)
       .filter((d) => d.campaign.milestones.some((m) => m.state === 'frozen'))
@@ -61,11 +67,13 @@ export function getDonorRefunds() {
 /* ---------- Organisation ---------- */
 
 export function getOrgDashboard(orgId) {
+  if (isDemoEnabled()) return live.getOrgDashboard(orgId)
   const org = ORGANISATIONS.find((o) => o.id === orgId)
   return delay({ org, campaigns: CAMPAIGNS.filter((c) => c.orgId === orgId).map(full) })
 }
 
 export function getOrgCampaign(orgId, id) {
+  if (isDemoEnabled()) return live.getOrgCampaign(orgId, id)
   const c = byId(id)
   return delay(c && c.orgId === orgId ? c : null)
 }
@@ -73,16 +81,19 @@ export function getOrgCampaign(orgId, id) {
 /* ---------- Admin ---------- */
 
 export function getApplications() {
+  if (isDemoEnabled()) return live.getApplications()
   return delay(
     ORGANISATIONS.filter((o) => o.verification === 'org_pending').map((o) => ({ ...o, docs: APPLICATION_DOCS[o.id] ?? [] })),
   )
 }
 
 export function getAllCampaigns() {
+  if (isDemoEnabled()) return live.getAllCampaigns()
   return delay(CAMPAIGNS.map(full))
 }
 
 export function getFrozenCases() {
+  if (isDemoEnabled()) return live.getFrozenCases()
   return delay(
     CAMPAIGNS.map(full).flatMap((c) =>
       c.milestones.filter((m) => m.state === 'frozen').map((m) => ({ campaign: c, milestone: m, tally: FREEZE_TALLY[`${c.id}:${m.index}`] })),
@@ -91,14 +102,16 @@ export function getFrozenCases() {
 }
 
 export function getRoleAssignments(demoWallets) {
+  if (isDemoEnabled()) return live.getRoleAssignments(demoWallets)
   return delay([
     { wallet: demoWallets.admin, role: 'Administrator', holder: 'Amanat team (demo)' },
     ...ORGANISATIONS.filter((o) => o.verification === 'org_verified').map((o) => ({ wallet: o.wallet, role: 'Organisation', holder: o.name })),
   ])
 }
 
-/** Platform activity derived from the sample records, newest first. */
+/** Platform activity derived from the current records, newest first. */
 export function getActivity() {
+  if (isDemoEnabled()) return live.getActivity()
   const ev = []
   for (const o of ORGANISATIONS) {
     ev.push({ at: o.joined, kind: 'Application received', who: o.name, source: 'neutral' })

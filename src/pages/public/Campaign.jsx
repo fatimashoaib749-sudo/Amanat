@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ChevronRight, MapPin, Store, Building2, School, Truck, Package } from 'lucide-react'
 import useAsync from '../../lib/useAsync.js'
@@ -16,6 +17,14 @@ import Button from '../../components/ui/Button.jsx'
 const DEST_ICON = { 'Ration shop': Store, Hospital: Building2, School, 'Transport company': Truck, Supplier: Package }
 const LINK = 'font-medium text-amanat underline underline-offset-2'
 
+function windowLabel(seconds) {
+  const n = Number(seconds)
+  if (!Number.isFinite(n) || n <= 0) return 'Objection window'
+  if (n >= 86400) return `${Math.round(n / 86400)}-day window`
+  if (n >= 3600) return `${Math.round(n / 3600)}-hour window`
+  return `${Math.round(n / 60)}-minute window`
+}
+
 function Block({ title, kicker, children, id }) {
   return (
     <section aria-labelledby={id} className="border-t border-line pt-10">
@@ -26,7 +35,7 @@ function Block({ title, kicker, children, id }) {
   )
 }
 
-function Milestone({ m, funded }) {
+function Milestone({ m, funded, windowText = '48-hour window' }) {
   const { formatMoney } = useCurrency()
   const DIcon = DEST_ICON[m.destination?.type] ?? Package
   const funding =
@@ -73,7 +82,8 @@ function Milestone({ m, funded }) {
               <dt className="text-ink-3">Objections close</dt>
               <dd className="inline-flex flex-wrap items-center gap-2 text-ink-2">
                 <span className="tabular-nums">{m.objectionEnds}</span>
-                <span className="text-xs text-ink-3">48-hour window</span>
+                  <span className="text-xs text-ink-3">{windowText}</span>
+
                 <SampleTag label="Example value" />
               </dd>
             </>
@@ -98,7 +108,9 @@ function Milestone({ m, funded }) {
 export default function Campaign() {
   const { formatMoney } = useCurrency()
   const { id } = useParams()
-  const { data: c, loading, error, retry } = useAsync(() => getCampaign(id), [id])
+  const { data: fetched, loading, error, retry } = useAsync(() => getCampaign(id), [id])
+  const [updated, setUpdated] = useState(null)
+  const c = updated?.id === fetched?.id ? updated : fetched
 
   if (loading) return <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6"><LoadingState rows={5} label="Loading campaign" /></div>
   if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><ErrorState onRetry={retry}>This campaign could not be loaded.</ErrorState></div>
@@ -170,7 +182,7 @@ export default function Campaign() {
               <Link to="/documentation#refunds" className={LINK}>Refunds</Link>
             </p>
             <ol className="flex flex-col gap-4">
-              {(c.milestones ?? []).map((m, i) => <Milestone key={m.index} m={m} funded={c.money?.funding?.[i] ?? 0} />)}
+              {(c.milestones ?? []).map((m, i) => <Milestone key={m.index} m={m} funded={c.money?.funding?.[i] ?? 0} windowText={windowLabel(c.rules?.objectionWindowSeconds)} />)}
             </ol>
           </Block>
 
@@ -209,7 +221,7 @@ export default function Campaign() {
         </div>
 
         <div className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
-          <DonatePanel campaign={c} />
+          <DonatePanel campaign={c} onDonated={(next) => setUpdated(next)} />
           <Link to={`/organisations/${c.org?.id}`} className="group flex flex-col gap-2 rounded-lg border border-line bg-paper-raised p-5 hover:border-line-strong">
             <span className="text-xs font-medium uppercase tracking-wider text-ink-3">Run by</span>
             <span className="font-semibold text-ink group-hover:underline">{c.org?.name}</span>
