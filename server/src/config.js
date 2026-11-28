@@ -13,7 +13,7 @@ export function loadConfig(env = process.env) {
   if (!Number.isInteger(port) || port <= 0) throw new Error(`PORT must be a positive integer, got "${env.PORT}"`)
 
   const nodeEnv = env.NODE_ENV || 'development'
-  const corsOrigins = (env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim()).filter(Boolean)
+  const corsOrigins = (env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((s) => s.trim()).filter(Boolean)
   const publicOrigin = env.PUBLIC_ORIGIN || corsOrigins[0]
   let publicUrl
   try {

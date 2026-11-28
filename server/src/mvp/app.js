@@ -132,7 +132,7 @@ export async function buildDemoApp({ rpcUrl, storeFile, mysqlUrl, rules, seed = 
     return errorHandler(err, request, reply)
   })
   app.setNotFoundHandler((request, reply) => reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'No such endpoint.', requestId: request.id } }))
-  await app.register(cors, { origin: corsOrigins ?? ['http://localhost:5173'] })
+  await app.register(cors, { origin: corsOrigins ?? ['http://localhost:5173', 'http://127.0.0.1:5173'] })
 
   app.get('/health', async () => ({
     status: 'ok',
