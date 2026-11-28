@@ -14,13 +14,13 @@ export function loadConfig(env = process.env) {
 
   const nodeEnv = env.NODE_ENV || 'development'
 
-  // Provisional rule values: every one can be overridden here (see .env.example).
+  // Owner-approved rule values (F2, F4); overridable for local testing (see .env.example).
+  // Phase 3 will read the live values from the deployed contract instead.
   const rules = resolveRules({
     profile: env.RULES_PROFILE || (nodeEnv === 'production' ? 'production' : 'demo'),
     objectionWindowProductionSeconds: env.OBJECTION_WINDOW_PRODUCTION_SECONDS,
     objectionWindowDemoSeconds: env.OBJECTION_WINDOW_DEMO_SECONDS,
     freezeThresholdBps: env.FREEZE_THRESHOLD_BPS,
-    freezeThresholdBasis: env.FREEZE_THRESHOLD_BASIS,
   })
 
   return {

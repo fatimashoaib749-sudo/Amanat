@@ -1,54 +1,87 @@
 # Amanat backend plan
 
-> **Status: working plan, not final.** On 28 November 2026 the owner approved starting Phase 0 (project setup). **The decisions below are proposed defaults chosen by Claude Code so that work can continue. The owner has not approved them.** Each one must be confirmed before the phase that depends on it is treated as final. The money flow model (P1) and the meaning of the freeze threshold (P4) are explicitly **not finalised**.
+> **Status.** Phase 0 (setup) was approved and committed on 28 November 2026 as `008b00a`. The **financial (F) and governance (G) decisions, and the answers to Q1–Q8, were approved by the owner on 28 November 2026.** The other items (sign-in, database, hosting, organisation application fields, domains) are still **proposed** and not approved.
 >
 > For the full requirements, see [BACKEND_CONTEXT.md](../BACKEND_CONTEXT.md). For the whole project, see [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md).
 
-## Architecture (proposed)
+## Architecture
 
-| Part | Job | Technology |
-|---|---|---|
-| Smart contract (`contracts/`) | Holds donations and enforces the money rules. It is the source of truth for money. | Solidity 0.8.28, Hardhat 3, OpenZeppelin 5, Avalanche Fuji |
-| API server (`server/`) | Stores off-chain records, keeps an index of contract events, handles wallet sign-in. | Node 22+, Fastify 5 |
-| Database | Organisation applications and private documents, campaign content, updates, audits, the event index. | SQLite in development, PostgreSQL when deployed (Phase 2) |
-| Evidence files | Receipts and photos. Only their fingerprints go on chain. | IPFS via Pinata, uploaded through the server so the key stays secret |
-| Shared (`shared/`) | Network settings, event names, default rule values, deployed addresses. | Plain JavaScript |
-
-Design principle, also provisional until P1 is confirmed: the server never signs or sends a transaction that moves funds.
-
-## Proposed defaults (provisional, awaiting owner confirmation)
-
-| # | Topic | Proposed default | Status |
+| Part | Job | Technology | Status |
 |---|---|---|---|
-| P1 | **Money flow / custody** | The contract holds all funds and pays each milestone's destination directly. Refunds come from the contract. No team or organisation wallet holds donor money. | **Not finalised.** BACKEND_CONTEXT.md §18.1. Your original description ("donate to us", "bulk to the organisation", "refund through our wallet") differs from this. |
-| P2 | Backend | A separate server and database, as above. | Proposed |
-| P3 | Roles and sign-in | Donor (any wallet), organisation (approved in the contract), admin (contract admin wallet), auditor (an off-chain role granted by an admin). Sign-In With Ethereum (SIWE) plus a session cookie. Demo roles stay behind `VITE_DATA_SOURCE=sample`. | Proposed |
-| P4 | **Freeze threshold** | 30%, with the exact meaning still to be chosen (see below). | **Not finalised.** Value and definition both configurable. |
-| P5 | Objection window | 48 hours in production, 2 minutes in the demo. | Proposed. Configurable. |
-| P6 | After a freeze | The organisation may submit new proof once, which opens a new vote. If that milestone is frozen again, the campaign becomes refundable. An admin can review but cannot release. | Proposed |
-| P7 | Refunds | Donors claim them, with no deadline. A donor's share is `donation ÷ total donated × locked balance`. Unclaimed money stays in the contract. Money recovered through the courts goes back into the contract with `depositRecovery()`. | Proposed. Depends on P1. |
-| P8 | Cancellation | The organisation can cancel before anything is released. An admin can cancel after a second proof has been frozen. | Proposed |
-| P9 | Supplier payments | An optional advance percentage per milestone (advance on order, balance on delivery), switched off in demo campaigns. Delivery codes as a Merkle root of code hashes, in Phase 6. | Proposed. Percentages open. |
-| P10 | Admin key | A single wallet on Fuji. A multisig before any real money. | Proposed |
-| P11 | Currency | Test AVAX, with rupee amounts shown at a sample rate. | Proposed |
-| P12 | Domains | Labels only. No domain-specific release rules. | Proposed |
-| P13 | Hosting | Render or Railway, plus hosted PostgreSQL (Phase 7). | Proposed |
-| P14 | Organisation applications | Name, NGO registration number, registration certificate, contact details and wallet. Documents private, never on chain. | Proposed |
+| Smart contract (`contracts/`) | Holds every donation and enforces the money rules. It is the source of truth for money. | Solidity 0.8.28, Hardhat 3, OpenZeppelin 5, Avalanche Fuji | Custody approved (F1). Tooling proposed. |
+| API server (`server/`) | Off-chain records, an index of contract events, sign-in. | Node 22+, Fastify 5 | Proposed |
+| Database | Organisation applications and private documents, campaign content, audits, the event index. | To be chosen and approved before database work (MySQL or PostgreSQL) | Open |
+| Evidence files | Receipts and photos. Only their fingerprints go on chain. | IPFS via Pinata, uploaded through the server so the key stays secret | Proposed |
+| Shared (`shared/`) | Network settings, event names, rule values, deployed addresses. | Plain JavaScript | In place |
 
-### P4 — what "30%" could mean (needs your choice)
+The server never holds donor funds and never decides where money goes. This follows from F1 and G1. **One approved exception (R5):** a release-keeper wallet that holds only gas money may call the contract's public `releaseMilestone` and `checkDeadlines` once they are due. The contract alone decides whether to pay, and pays only the fixed destination.
 
-| Option | The milestone is frozen when… |
+## Owner-approved decisions (28 November 2026)
+
+### Financial
+
+| # | Decision |
 |---|---|
-| A (proposed default) | Freeze votes, weighted by each voter's donation, reach 30% of **everything donated to the campaign**. Donors who don't vote count as "no objection". |
-| B | Freeze votes reach 30% of the **money still locked** when the proof was submitted. |
-| C | 30% of the **donors who vote** (by weight) choose to freeze. Turnout doesn't matter. |
-| D | Counted per donor, not per amount: 30% of **donor wallets**. Easy to game with many small wallets, so not recommended. |
+| F1 | The smart contract holds all donations and pays approved milestone destinations (suppliers, shops, hospitals) directly. |
+| F2 | A milestone is frozen when weighted freeze votes reach **30% of the campaign's total donations**. Both the total and each voter's weight are snapshotted when the proof is submitted. One platform-wide threshold. |
+| F3 | Only donors who contributed before the proof was submitted may vote on it. |
+| F4 | Objection window: 48 hours in production, 2 minutes in the demo. A campaign may choose a longer window, never a shorter one. |
+| F5a | Donations are rejected once the campaign goal is reached. |
+| F5b | A milestone can be released once enough funds are locked to cover it. |
+| F5c | Each campaign has a deadline chosen at creation. If the goal isn't reached by the deadline, the campaign becomes refundable. |
+| F6a | Donors claim their own refunds. |
+| F6b | A campaign becomes refundable after cancellation, after a second freeze, or when it misses its goal by the deadline. |
+| F6c | Refund share = the donor's contribution ÷ total donations × the remaining locked balance. |
+| F6d | There is no deadline for claiming a refund. |
+| F7 | Anyone may deposit recovered funds into the contract. |
+| F8 | Supplier advance payments are left out of Phase 1 and come in the supplier-payments phase. |
+| F9 | Native AVAX on the Avalanche Fuji testnet. |
+| F10 | No platform fee. |
+| F11 | No minimum donation, at first. |
 
-Other open details: whether the threshold is fixed at the moment proof is submitted (so later donations don't shift it), and whether it is set once for the whole platform or per campaign.
+### Governance
+
+| # | Decision |
+|---|---|
+| G1 | One admin wallet on Fuji. The admin may approve and suspend organisations, and pause new donations in an emergency. (Cancelling after a second freeze was removed by Q2.) The admin may **not** change rules, override freezes or move funds. A multisig is required before any real-money deployment. |
+| G2 | Rules are fixed when the contract is deployed. Changing them requires a new deployment. Each campaign keeps its original rules. |
+| G3 | After a first freeze, the organisation may submit new proof once, which opens a new objection period. A second freeze makes the campaign refundable. |
+| G4 | An organisation may cancel its campaign before any funds have been released. (The admin cancel after a second freeze was removed by Q2: that switch is automatic.) |
+| G5 | Organisations register on chain and need admin approval. Suspending an organisation stops new donations to its campaigns. Amended by Q6: while suspended, proofs and releases are also paused, and refunds still apply. |
+| G6 | Destination wallets are fixed when a campaign is created. |
+| G7 | The contract is not upgradeable. Fixes require a new deployment. |
+| G8 | The auditor role is off-chain, managed by the backend. |
+
+## Owner answers to Q1–Q8 (28 November 2026)
+
+These answers fill gaps in, or settle contradictions between, F1–F11 and G1–G8. The owner accepted the recommendation for each.
+
+| # | Question | Owner decision |
+|---|---|---|
+| Q1 | What counts as a "second freeze"? | **The same milestone frozen twice.** Single freezes on two different milestones do not make a campaign refundable. |
+| Q2 | G3 (automatic) vs G4/G1 (admin cancels) after a second freeze | **Automatic.** The second freeze makes the campaign refundable immediately. The admin power to cancel after a second freeze is **removed**, which amends G1 and G4. |
+| Q3 | Locked funds with no way out (no new proof after a freeze; organisation abandons after a release) | **A completion deadline is chosen at creation** (on or after the funding deadline). If milestones are still unreleased after it, the campaign becomes refundable. |
+| Q4 | Which campaigns can receive recovered funds (F7) | **Refundable or completed campaigns.** Recoveries are always claimable pro rata by donors. Active campaigns, and campaigns with no donations, reject deposits. |
+| Q5 | A donation that would go past the goal | **Rejected outright.** The contract reports the exact remaining amount. |
+| Q6 | A suspended organisation and locked funds | **While suspended, the organisation cannot submit proof and milestones cannot be released.** Refunds, voting, cancellation by the organisation, and the Q3 completion deadline still apply. This amends G5. |
+| Q7 | Handing the admin role to a new wallet | **Allowed, through a two-step transfer** (the new wallet must accept). Renouncing the admin role is disabled. |
+| Q8 | A destination that is the organisation's own wallet | **Refused** at campaign creation, as is the contract's own address. |
+
+## Implementation choices (not rules; the owner may object)
+
+- Milestones are released strictly in order.
+- Anyone may trigger a release or a deadline check once the conditions are met. Money can only ever go to the fixed destination.
+- If a payment to a destination fails, for example because the destination is a contract that rejects AVAX, the amount is credited to that destination to withdraw itself. It never returns to the pool.
+- Zero-value donations are rejected. This isn't a minimum (F11); a donation simply has to be more than nothing.
+- The vote snapshot uses the state at the block before the proof, so "before proof submission" is exact.
+- A resubmitted proof takes a fresh snapshot. Donors who gave between the two proofs may vote in the second round (F3).
+- Refund pool = the locked balance when the campaign became refundable, plus any recoveries. Each donor's claimable amount = contribution ÷ total donations × pool, minus what they already claimed. Leftover rounding (fractions of a wei) stays in the contract.
+- Pausing (G1) blocks new donations only. Votes, releases, refunds and withdrawals still work while paused.
+- Safety limits: at most 20 milestones per campaign, objection window at most 365 days, deadline at most 2 years ahead.
 
 ## Where the rule values live
 
-The values are not fixed in code. Each layer reads them from configuration, falling back to the proposed defaults:
+The contract takes the minimum objection window and the freeze threshold as **constructor arguments**. They are fixed for that deployment (G2). The demo deployment uses 120 s and the production deployment 172,800 s; both use 3,000 basis points (30%). Each campaign stores its own window (≥ the minimum, F4) when it is created.
 
 | Setting | Default | Where it is set |
 |---|---|---|
@@ -56,29 +89,79 @@ The values are not fixed in code. Each layer reads them from configuration, fall
 | Objection window, production | 172,800 s (48 h) | `OBJECTION_WINDOW_PRODUCTION_SECONDS` |
 | Objection window, demo | 120 s (2 min) | `OBJECTION_WINDOW_DEMO_SECONDS` |
 | Freeze threshold | 3,000 basis points (30%) | `FREEZE_THRESHOLD_BPS` |
-| Threshold meaning | `campaign_donated` (option A) | `FREEZE_THRESHOLD_BASIS` |
+| Threshold meaning | `campaign_donated` (F2) | `FREEZE_THRESHOLD_BASIS` |
 
-- **Shared:** `DEFAULT_RULES` and `resolveRules()` in `shared/index.js`. They validate the values and apply the overrides above.
-- **Server:** reads them from `server/.env` (see `server/.env.example`) and reports the active values at `GET /health`.
-- **Contract (Phase 1, proposed):** takes the window and threshold as constructor arguments, so a demo deployment and a production deployment use different values without code changes. Whether an admin can change them after deployment is an open question. BACKEND_CONTEXT.md says contract rules shouldn't change after deployment.
+- `shared/index.js` (`DEFAULT_RULES`, `resolveRules()`) matches F2 and F4: the threshold is always measured against campaign donations, and the windows are minimums that a campaign may lengthen.
+- The server reads these values from `server/.env` and reports them at `GET /health`.
 
 ## Phases
 
-| Phase | Result | Status |
-|---|---|---|
-| 0. Setup | npm workspaces, `shared/`, Hardhat project, server skeleton with `/health`, environment templates, Fuji setup guide | Done, not yet committed |
-| 1. Smart contract | `Amanat.sol` with organisations, campaigns, donating, proof, voting, release, cancel and refund; full tests; deployed to Fuji | Next. Needs P1 and P4 confirmed before deployment. |
-| 2. Server foundation | Database schema and migrations, SIWE sign-in, sessions, role checks | |
-| 3. Indexer and public reads | Contract events indexed; public endpoints; frontend reads live data behind `VITE_DATA_SOURCE=live` | |
-| 4. Wallet actions | Donate, submit proof (with the IPFS upload), vote, release and refund from the real portals | |
-| 5. Off-chain workflows | Organisation applications, admin verification and flagging, audits and findings, campaign updates | |
-| 6. Supplier payments and delivery codes | Advance and balance payments, delivery codes | Needs approval |
-| 7. Hardening and demo | Rate limits, upload checks, three seeded demo campaigns, deployment, docs | |
+The owner's master prompt (28 November 2026) lists ten phases. How they map onto this plan is awaiting the owner's confirmation:
+
+| This plan | Master prompt phase | Result | Status |
+|---|---|---|---|
+| 0. Setup | (1) Inspection and architecture | Workspaces, `shared/`, Hardhat project, server skeleton | **Done**, `008b00a` |
+| 1. Smart contract | (9) Blockchain, done first | `Amanat.sol` and full local tests. **No Fuji deployment without the owner's explicit approval.** | **Built and tested locally**, not deployed. R1 fixed; R2–R5 decided. |
+| 2. Database and server foundation | (2) Database, (3) Authentication | Stack, ER diagram and schema presented for approval first; then migrations, sign-in, roles | Not started |
+| 3. Organisations and campaigns | (4) | Applications, verification, campaign records | Not started |
+| 4. Donations and the event index | (5) | Donation records confirmed from the chain | Not started |
+| 5. Fund tracking and refunds | (6) | Fund status history, refund records | Not started |
+| 6. Suppliers and evidence | (7) | Supplier records, advance payments (F8), evidence uploads | Not started |
+| 7. Audit and transparency | (8) | Audit trail, auditor workspace, reports | Not started |
+| 8. Frontend integration | (10) | The frontend switched to the API behind `VITE_DATA_SOURCE`; design unchanged | Not started |
+| 9. Hardening and deployment | (10) | Rate limits, upload checks, deployment, docs | Not started |
+
+## Phase 1 report (28 November 2026)
+
+**Built:** `contracts/contracts/Amanat.sol`, which implements F1–F11, G1–G8, Q1–Q8 and the R1 fix. It was tested on Hardhat's local simulated chain only. **Nothing has been deployed to Fuji, and no real or test AVAX was used.**
+
+| File | What it is |
+|---|---|
+| `contracts/contracts/Amanat.sol` | The contract. Each rule in it is labelled with its decision number. |
+| `contracts/contracts/test/TestReceivers.sol` | Test-only helpers: a destination that refuses payment, and a donor that tries to claim twice. Never deployed. |
+| `contracts/test/helpers.js` | Shared fixtures and the solvency check |
+| `contracts/test/01-…04-*.test.js` | 63 tests: admin limits, organisations, campaigns, donations, proof, voting, release, double freezes, refunds, deadlines and recoveries |
+
+**Run it:** `npm run contracts:test` (or `npm test` for contracts and server).
+
+**Checked by the tests:**
+- Successful paths.
+- R1: proof is refused until the milestone's amount is locked.
+- Every rejection the rules require.
+- The Rs 1,000 example: the Rs 400 still locked is refundable, the Rs 600 paid to the shop stays paid, and a later recovery of Rs 600 goes back to the donor.
+- Reentrancy.
+- A destination that rejects payment.
+- Refund rounding.
+- The contract always holds exactly what it owes.
+
+**Not yet built:** the deployment script and a Fuji deployment (both need the owner's approval), exporting the ABI to `shared/` (Phase 3), and delivery codes and supplier advances (later phase, F8).
+
+### Risks found in the agreed rules: owner decisions (28 November 2026)
+
+The owner accepted the recommendation for each risk.
+
+| # | Risk | Owner decision | Where it lives |
+|---|---|---|---|
+| R1 | **Proof before funding.** A proof submitted before donations arrive would snapshot zero, so the donors who later pay for that milestone could never object. | **Fixed.** Proof is accepted only once the milestone's full amount is locked. | `submitProof` in `Amanat.sol`; tests "Proof before funding is blocked (R1)" |
+| R2 | **Dilution by friendly donations.** An organisation or a colluding destination could donate through other wallets to keep honest donors below 30%. | **Accepted.** It can't be prevented on chain. Mitigated by off-chain supplier checks (supplier phase) and by suspension, which pauses releases (Q6). | Documented here |
+| R3 | **Pause doesn't extend deadlines.** An emergency pause could make a campaign miss its funding goal. | **Accepted.** The outcome is a full refund; no money is lost. The admin should pause only in a genuine emergency. | Documented here |
+| R4 | **Suspension can force a refund.** Keeping an organisation suspended past its completion deadline makes the campaign refundable. | **Accepted and documented.** Money can only return to donors. Every suspension and reinstatement is a public event. | Documented here; `OrgSuspended` and `OrgApproved` events |
+| R5 | **Releases aren't automatic.** If nobody triggers a release and a deadline passes, a delivered milestone would be refunded instead of paid. | **Approved: a server "release keeper" job.** Once a release is due it calls the public `releaseMilestone` (and `checkDeadlines`). Its wallet holds only enough AVAX for transaction fees. It never holds donor funds and can't choose who is paid: the contract pays only the fixed destination. | To build in the server phases (event index and donations) |
 
 ## Other open items
 
-- Advance and balance percentages for supplier payments (30/70, 20/80 or tiered).
-- How delivery codes reach families, and who confirms delivery in the demo.
-- Pinata account and key: the owner provides these before Phase 4.
-- The hackathon theme, and whether it changes priorities.
-- Prisma's current `latest` release is a release candidate (8.0.0-rc). Choose a stable database library version in Phase 2.
+- Sign-in: wallet only, or email and password accounts with linked wallets (the master prompt asks for password hashing). Decide before Phase 2.
+- Payment provider: under F1/F9 donations are on-chain AVAX, so a payment is "verified" by its confirmed blockchain receipt. No fiat provider until one is agreed.
+- Database: MySQL (the owner's experience) or PostgreSQL, with reasoning, before Phase 2.
+- Advance and balance percentages for supplier payments; how delivery codes reach families.
+- Pinata account and key, before evidence uploads.
+- Prisma's current `latest` release is a release candidate (8.0.0-rc). Choose a stable database library version.
+
+## Progress log
+
+| Date | Change |
+|---|---|
+| 28 Nov 2026 | Phase 0 committed (`008b00a`). |
+| 28 Nov 2026 | F1–F11 and G1–G8 recorded as owner-approved. Q1–Q8 raised, then answered (recommendations accepted). |
+| 28 Nov 2026 | Phase 1: `Amanat.sol` built; not deployed. Risks R1–R5 raised. |
+| 28 Nov 2026 | R1–R5 decided (recommendations accepted). R1 fixed in `submitProof`; 65 contract and 8 server tests pass. |
